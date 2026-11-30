@@ -1,0 +1,28 @@
+#cloud-config
+# Proxy VM: nginx round-robin over the app VMs.
+ssh_authorized_keys:
+  - ${ssh_key}
+package_update: true
+packages:
+  - nginx
+  - curl
+write_files:
+  - path: /etc/nginx/conf.d/sis5.conf
+    content: |
+      upstream sis5_apps {
+%{ for ip in backends ~}
+          server ${ip}:8080 max_fails=2 fail_timeout=5s;
+%{ endfor ~}
+      }
+      server {
+          listen 80 default_server;
+          location = /healthz { return 200 "proxy ok\n"; }
+          location / {
+              proxy_pass http://sis5_apps;
+              proxy_set_header X-Forwarded-For $remote_addr;
+          }
+      }
+runcmd:
+  - rm -f /etc/nginx/sites-enabled/default
+  - systemctl enable nginx
+  - systemctl restart nginx

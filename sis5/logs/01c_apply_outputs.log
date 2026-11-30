@@ -1,0 +1,198 @@
+lxd_storage_volume.proxy_logs: Refreshing state... [name=sis5-proxy-logs]
+lxd_image.ubuntu: Refreshing state...
+lxd_network.bridge: Refreshing state... [name=sis5br0]
+lxd_profile.base: Refreshing state... [name=sis5-base]
+terraform_data.host_firewall: Refreshing state... [id=f420d3ab-a6d3-a63d-5056-a125a8efb497]
+tls_private_key.ssh: Refreshing state... [id=3a43f3973b712bb7d6da2d36dbd7ca9dc32efbf6]
+lxd_instance.app["sis5-app-1"]: Refreshing state... [name=sis5-app-1]
+lxd_instance.app["sis5-app-2"]: Refreshing state... [name=sis5-app-2]
+local_sensitive_file.ssh_private_key: Refreshing state... [id=7c96bebf78a29b31a7f91e234b8e2246339d27cf]
+lxd_instance.proxy: Refreshing state... [name=sis5-proxy]
+local_file.inventory: Refreshing state... [id=a725e28c098226e4cad64a6a4b6956152f99e3e3]
+
+OpenTofu used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  ~ update in-place (current -> planned)
+
+OpenTofu will perform the following actions:
+
+  # lxd_instance.app["sis5-app-1"] will be updated in-place
+  ~ resource "lxd_instance" "app" {
+      ~ execs         = {
+          ~ "wait_app" = {
+              ~ exit_code     = 0 -> (known after apply)
+              ~ run_count     = 1 -> (known after apply)
+              ~ stderr        = "" -> (known after apply)
+              ~ stdout        = "" -> (known after apply)
+                # (7 unchanged attributes hidden)
+            },
+        }
+      ~ interfaces    = {
+          - "eth0" = {
+              - ips   = [
+                  - {
+                      - address = "10.55.5.11" -> null
+                      - family  = "inet" -> null
+                      - scope   = "global" -> null
+                    },
+                  - {
+                      - address = "fe80::216:3eff:fed9:de5f" -> null
+                      - family  = "inet6" -> null
+                      - scope   = "link" -> null
+                    },
+                ] -> null
+              - name  = "eth0" -> null
+              - state = "up" -> null
+              - type  = "broadcast" -> null
+            },
+        } -> (known after apply)
+      ~ ipv4_address  = "172.17.0.1" -> (known after apply)
+      + ipv6_address  = (known after apply)
+      + location      = (known after apply)
+      ~ mac_address   = "56:73:7b:2a:8a:9f" -> (known after apply)
+        name          = "sis5-app-1"
+      ~ status        = "Running" -> (known after apply)
+        # (9 unchanged attributes hidden)
+
+      - wait_for {
+          - type = "ipv4" -> null
+        }
+      + wait_for {
+          + nic  = "eth0"
+          + type = "ipv4"
+        }
+
+        # (2 unchanged blocks hidden)
+    }
+
+  # lxd_instance.app["sis5-app-2"] will be updated in-place
+  ~ resource "lxd_instance" "app" {
+      ~ execs         = {
+          ~ "wait_app" = {
+              ~ exit_code     = 0 -> (known after apply)
+              ~ run_count     = 1 -> (known after apply)
+              ~ stderr        = "" -> (known after apply)
+              ~ stdout        = "" -> (known after apply)
+                # (7 unchanged attributes hidden)
+            },
+        }
+      ~ interfaces    = {
+          - "eth0" = {
+              - ips   = [
+                  - {
+                      - address = "10.55.5.12" -> null
+                      - family  = "inet" -> null
+                      - scope   = "global" -> null
+                    },
+                  - {
+                      - address = "fe80::216:3eff:feb8:cd11" -> null
+                      - family  = "inet6" -> null
+                      - scope   = "link" -> null
+                    },
+                ] -> null
+              - name  = "eth0" -> null
+              - state = "up" -> null
+              - type  = "broadcast" -> null
+            },
+        } -> (known after apply)
+      ~ ipv4_address  = "172.17.0.1" -> (known after apply)
+      + ipv6_address  = (known after apply)
+      + location      = (known after apply)
+      ~ mac_address   = "92:5e:2f:a8:13:d3" -> (known after apply)
+        name          = "sis5-app-2"
+      ~ status        = "Running" -> (known after apply)
+        # (9 unchanged attributes hidden)
+
+      - wait_for {
+          - type = "ipv4" -> null
+        }
+      + wait_for {
+          + nic  = "eth0"
+          + type = "ipv4"
+        }
+
+        # (2 unchanged blocks hidden)
+    }
+
+  # lxd_instance.proxy will be updated in-place
+  ~ resource "lxd_instance" "proxy" {
+      ~ execs         = {
+          ~ "wait_nginx" = {
+              ~ exit_code     = 0 -> (known after apply)
+              ~ run_count     = 1 -> (known after apply)
+              ~ stderr        = "" -> (known after apply)
+              ~ stdout        = "" -> (known after apply)
+                # (7 unchanged attributes hidden)
+            },
+        }
+      ~ interfaces    = {
+          - "eth0" = {
+              - ips   = [
+                  - {
+                      - address = "10.55.5.10" -> null
+                      - family  = "inet" -> null
+                      - scope   = "global" -> null
+                    },
+                  - {
+                      - address = "fe80::216:3eff:fe22:93a4" -> null
+                      - family  = "inet6" -> null
+                      - scope   = "link" -> null
+                    },
+                ] -> null
+              - name  = "eth0" -> null
+              - state = "up" -> null
+              - type  = "broadcast" -> null
+            },
+        } -> (known after apply)
+      ~ ipv4_address  = "10.55.5.10" -> (known after apply)
+      + ipv6_address  = (known after apply)
+      + location      = (known after apply)
+      ~ mac_address   = "00:16:3e:22:93:a4" -> (known after apply)
+        name          = "sis5-proxy"
+      ~ status        = "Running" -> (known after apply)
+        # (9 unchanged attributes hidden)
+
+      - wait_for {
+          - type = "ipv4" -> null
+        }
+      + wait_for {
+          + nic  = "eth0"
+          + type = "ipv4"
+        }
+
+        # (4 unchanged blocks hidden)
+    }
+
+Plan: 0 to add, 3 to change, 0 to destroy.
+
+Changes to Outputs:
+  ~ app_vms           = {
+      ~ sis5-app-1 = "172.17.0.1" -> "10.55.5.11"
+      ~ sis5-app-2 = "172.17.0.1" -> "10.55.5.12"
+    }
+lxd_instance.app["sis5-app-1"]: Modifying... [name=sis5-app-1]
+lxd_instance.app["sis5-app-2"]: Modifying... [name=sis5-app-2]
+lxd_instance.app["sis5-app-1"]: Modifications complete after 0s [name=sis5-app-1]
+lxd_instance.app["sis5-app-2"]: Modifications complete after 0s [name=sis5-app-2]
+lxd_instance.proxy: Modifying... [name=sis5-proxy]
+lxd_instance.proxy: Modifications complete after 0s [name=sis5-proxy]
+
+Apply complete! Resources: 0 added, 3 changed, 0 destroyed.
+
+Outputs:
+
+app_vms = {
+  "sis5-app-1" = "10.55.5.11"
+  "sis5-app-2" = "10.55.5.12"
+}
+image_fingerprint = "cf091285fb62c89548f63b066822fb273fc1d9a65b5d3da4c3aa00de3df76ffa"
+network = {
+  "bridge" = "sis5br0"
+  "cidr" = "10.55.5.0/24"
+  "gateway" = "10.55.5.1"
+}
+proxy_vm = {
+  "sis5-proxy" = "10.55.5.10"
+}
+ssh_example = "ssh -i /home/ubuntu/linuxForDevopsAndCloud/sis5/tofu/sis5_ed25519 ubuntu@10.55.5.10"
+url = "http://127.0.0.1:8095/"

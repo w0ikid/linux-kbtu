@@ -1,0 +1,6 @@
+  # local_file.inventory must be replaced
+  # local_sensitive_file.ssh_private_key must be replaced
+  # lxd_network.bridge must be replaced
+  # lxd_profile.base must be replaced
+  # lxd_storage_volume.proxy_logs must be replaced
+Plan: 7 to add, 2 to change, 7 to destroy.
