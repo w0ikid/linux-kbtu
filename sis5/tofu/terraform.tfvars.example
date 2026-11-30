@@ -1,0 +1,4 @@
+# Copy to terraform.tfvars to override defaults.
+# prefix    = "sis5b"            # new name => independent copy of every object
+# app_image = "w0ikid/sis5-hello:1.0"
+# app_count = 2

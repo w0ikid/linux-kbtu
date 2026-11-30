@@ -1,0 +1,32 @@
+#cloud-config
+# App VM: Docker from the Ubuntu archive + the SIS5 image from Docker Hub
+# started by a systemd unit.
+ssh_authorized_keys:
+  - ${ssh_key}
+package_update: true
+packages:
+  - docker.io
+  - curl
+write_files:
+  - path: /etc/systemd/system/sis5-hello.service
+    content: |
+      [Unit]
+      Description=sis5-hello container (${app_image})
+      After=docker.service network-online.target
+      Requires=docker.service
+      Wants=network-online.target
+
+      [Service]
+      Restart=always
+      RestartSec=3
+      ExecStartPre=-/usr/bin/docker rm -f sis5-hello
+      ExecStartPre=/usr/bin/docker pull ${app_image}
+      ExecStart=/usr/bin/docker run --rm --name sis5-hello -p 8080:8080 -e NODE_NAME=%H ${app_image}
+      ExecStop=/usr/bin/docker stop sis5-hello
+
+      [Install]
+      WantedBy=multi-user.target
+runcmd:
+  - systemctl daemon-reload
+  - systemctl enable --now docker
+  - systemctl enable --now sis5-hello

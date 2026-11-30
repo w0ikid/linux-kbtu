@@ -1,0 +1,10 @@
+== after destroy
++------+-------+------+------+------+-----------+
+| NAME | STATE | IPV4 | IPV6 | TYPE | SNAPSHOTS |
++------+-------+------+------+------+-----------+
+no sis5 network
+no sis5 profile
+no sis5 volume
+no sis5 iptables rules
+ls: cannot access 'sis5_ed25519': No such file or directory
+ls: cannot access 'inventory.ini': No such file or directory

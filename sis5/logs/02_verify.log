@@ -1,0 +1,61 @@
+== LXD objects
+Error: Can't specify column L when not clustered
+config:
+  dns.domain: sis5.lan
+  ipv4.address: 10.55.5.1/24
+  ipv4.dhcp.ranges: 10.55.5.100-10.55.5.200
+  ipv4.nat: "true"
+  ipv6.address: none
+description: SIS5 private network (managed by OpenTofu)
+name: sis5br0
+config:
+  boot.autostart: "true"
+  security.nesting: "true"
+  security.syscalls.intercept.mknod: "true"
+  security.syscalls.intercept.setxattr: "true"
+description: SIS5 common VM settings (managed by OpenTofu)
+devices:
+  eth0:
+    name: eth0
+    network: sis5br0
+    type: nic
+  root:
+    path: /
+    pool: default
+    type: disk
+name: sis5-base
+used_by:
+- /1.0/instances/sis5-app-2
+- /1.0/instances/sis5-app-1
+- /1.0/instances/sis5-proxy
+    TYPE                                   NAME                                DESCRIPTION  CONTENT-TYPE  USED BY  
+  container  sis5-app-1                                                                     filesystem    1        
+  container  sis5-app-2                                                                     filesystem    1        
+  container  sis5-proxy                                                                     filesystem    1        
+  custom     sis5-proxy-logs                                                                filesystem    1        
+
+== Limits and devices per VM
+sis5-app-1  cpu=1 mem=768MiB root=6GiB ip=10.55.5.11
+sis5-app-2  cpu=1 mem=768MiB root=6GiB ip=10.55.5.12
+sis5-proxy  cpu=1 mem=512MiB root=3GiB ip=10.55.5.10
+
+== Checks
+OK   ssh ubuntu@10.55.5.11 with key from tofu
+OK   ssh ubuntu@10.55.5.12 with key from tofu
+OK   ssh ubuntu@10.55.5.10 with key from tofu
+OK   sis5-app-1: docker container sis5-hello running
+OK   sis5-app-2: docker container sis5-hello running
+OK   proxy: nginx active
+OK   proxy logs on custom volume
+OK   load balancer answers on http://127.0.0.1:8095/
+
+== Image inside app VM
+WARNING: This output is designed for human readability. For machine-readable output, please use --format.
+IMAGE                   ID             DISK USAGE   CONTENT SIZE   EXTRA
+w0ikid/sis5-hello:1.0   c4487f9f43cb       14.2MB         2.83MB   U    
+
+== 4 requests through the proxy (round-robin)
+{"app":"sis5-hello","version":"1.0","hostname":"2b375099dee5","node":"sis5-app-2","uptime":"10m17s","requests":1}
+{"app":"sis5-hello","version":"1.0","hostname":"2bf7242ab021","node":"sis5-app-1","uptime":"10m17s","requests":2}
+{"app":"sis5-hello","version":"1.0","hostname":"2b375099dee5","node":"sis5-app-2","uptime":"10m17s","requests":2}
+{"app":"sis5-hello","version":"1.0","hostname":"2bf7242ab021","node":"sis5-app-1","uptime":"10m17s","requests":3}
