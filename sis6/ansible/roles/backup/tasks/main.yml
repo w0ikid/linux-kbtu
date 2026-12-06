@@ -1,0 +1,51 @@
+- name: Backup script
+  ansible.builtin.copy:
+    src: vikunja-backup
+    dest: /usr/local/bin/vikunja-backup
+    mode: "0755"
+
+- name: Backup service (runs as backup_op)
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/vikunja-backup.service
+    mode: "0644"
+    content: |
+      [Unit]
+      Description=Vikunja PostgreSQL dump
+      Requires=vikunja.service
+      After=vikunja.service
+
+      [Service]
+      Type=oneshot
+      User=backup_op
+      Group=backup
+      Environment=KEEP={{ backup_keep }}
+      ExecStart=/usr/local/bin/vikunja-backup
+  register: backup_unit
+
+- name: Daily backup timer
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/vikunja-backup.timer
+    mode: "0644"
+    content: |
+      [Unit]
+      Description=Daily Vikunja PostgreSQL dump
+
+      [Timer]
+      OnCalendar=*-*-* 03:00:00
+      Persistent=true
+      RandomizedDelaySec=10m
+
+      [Install]
+      WantedBy=timers.target
+  register: backup_timer
+
+- name: Reload systemd after unit changes
+  ansible.builtin.systemd:
+    daemon_reload: true
+  when: backup_unit.changed or backup_timer.changed
+
+- name: Timer enabled and started
+  ansible.builtin.systemd:
+    name: vikunja-backup.timer
+    enabled: true
+    state: started

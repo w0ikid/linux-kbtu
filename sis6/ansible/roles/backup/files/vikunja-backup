@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Nightly PostgreSQL dump of Vikunja. Runs as backup_op: the only root
+# command it may run is the pg_dump allowed in /etc/sudoers.d/50-backup.
+set -euo pipefail
+DIR=/var/backups/vikunja
+KEEP=${KEEP:-7}
+OUT="$DIR/vikunja-$(date +%Y%m%d-%H%M%S).sql.gz"
+
+sudo -n /usr/bin/docker exec vikunja-db pg_dump -U vikunja vikunja | gzip -9 > "$OUT.tmp"
+mv "$OUT.tmp" "$OUT"
+# Keep only the newest $KEEP dumps.
+ls -1t "$DIR"/vikunja-*.sql.gz | tail -n +"$((KEEP + 1))" | xargs -r rm -f
+echo "backup written: $OUT ($(stat -c %s "$OUT") bytes)"

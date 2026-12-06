@@ -1,0 +1,9 @@
+# Removes what the project put on the shared Oracle host (edge site block, CA).
+# The VM, network and volume are removed afterwards by "tofu destroy".
+- name: Remove edge proxy configuration
+  hosts: edge
+  become: true
+  vars:
+    edge_state: absent
+  roles:
+    - edge

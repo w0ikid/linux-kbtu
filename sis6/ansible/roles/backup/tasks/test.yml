@@ -1,0 +1,30 @@
+- name: "[backup] timer enabled and active"
+  ansible.builtin.command: systemctl is-{{ item }} vikunja-backup.timer
+  loop: [enabled, active]
+  changed_when: false
+
+- name: "[backup] dump directory is the separate LXD volume"
+  ansible.builtin.command: findmnt -n -o TARGET /var/backups/vikunja
+  changed_when: false
+
+- name: "[backup] run one backup now"
+  ansible.builtin.systemd:
+    name: vikunja-backup.service
+    state: started
+  changed_when: false
+
+- name: "[backup] newest dump is a valid gzip with the Vikunja schema"
+  ansible.builtin.shell: |
+    set -o pipefail
+    f=$(ls -1t /var/backups/vikunja/vikunja-*.sql.gz | head -1)
+    gzip -t "$f"
+    zcat "$f" | grep -q 'CREATE TABLE public.tasks'
+    echo "$f $(stat -c %s "$f") bytes"
+  args:
+    executable: /bin/bash
+  register: dump
+  changed_when: false
+
+- name: "[backup] result"
+  ansible.builtin.debug:
+    msg: "{{ dump.stdout }}"

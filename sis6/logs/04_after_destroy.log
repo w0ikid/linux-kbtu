@@ -1,0 +1,8 @@
+== after destroy
+sis4-test,RUNNING
+172.17.0.1 (docker0)
+10.182.196.10 (eth0)",fd42:2d02:47d6:4486:216:3eff:fe93:40e1 (eth0)
+no sis6 network
+no sis6 volume
+edge blocks: 0
+public url 000

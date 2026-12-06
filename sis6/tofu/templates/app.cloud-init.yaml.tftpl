@@ -1,0 +1,8 @@
+#cloud-config
+# Bootstrap only: SSH key for Ansible and Python. Ansible does the rest.
+ssh_authorized_keys:
+  - ${ssh_key}
+package_update: true
+packages:
+  - python3
+  - acl
