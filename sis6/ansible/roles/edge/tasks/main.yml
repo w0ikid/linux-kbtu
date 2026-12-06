@@ -1,0 +1,35 @@
+# Edge proxy on the Oracle host: the only public entry to the project.
+# The host Caddyfile is shared with other sites, so only a marked block is managed.
+- name: Read internal root CA of the app VM Caddy
+  ansible.builtin.slurp:
+    src: /var/lib/caddy/.local/share/caddy/pki/authorities/local/root.crt
+  delegate_to: "{{ groups['vikunja'][0] }}"
+  register: vm_ca
+  when: edge_state == 'present'
+
+- name: Trust the app VM CA on the edge
+  ansible.builtin.copy:
+    content: "{{ vm_ca.content | b64decode }}"
+    dest: "{{ edge_ca_path }}"
+    mode: "0644"
+  when: edge_state == 'present'
+  notify: Reload edge caddy
+
+- name: Site block in the host Caddyfile
+  ansible.builtin.blockinfile:
+    path: /etc/caddy/Caddyfile
+    marker: "# {mark} SIS6 vikunja (managed by Ansible: linux-kbtu/sis6/ansible/roles/edge)"
+    block: "{{ lookup('ansible.builtin.template', 'site.caddy.j2') }}"
+    state: "{{ edge_state }}"
+    backup: true
+    validate: caddy validate --adapter caddyfile --config %s
+  notify: Reload edge caddy
+
+- name: Remove trusted CA on teardown
+  ansible.builtin.file:
+    path: "{{ edge_ca_path }}"
+    state: absent
+  when: edge_state == 'absent'
+
+- name: Apply reload now
+  ansible.builtin.meta: flush_handlers

@@ -1,0 +1,267 @@
+
+PLAY [Vikunja host (app VM)] ***************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [sis6-app]
+
+PLAY [Edge proxy (Oracle host)] ************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [oracle-host]
+
+PLAY [Smoke tests on the app VM] ***********************************************
+
+TASK [Run smoke tests of every role] *******************************************
+included: base for sis6-app => (item=base)
+included: docker for sis6-app => (item=docker)
+included: filesystem for sis6-app => (item=filesystem)
+included: users for sis6-app => (item=users)
+included: permissions for sis6-app => (item=permissions)
+included: ssh for sis6-app => (item=ssh)
+included: vikunja for sis6-app => (item=vikunja)
+included: caddy for sis6-app => (item=caddy)
+included: firewall for sis6-app => (item=firewall)
+included: network for sis6-app => (item=network)
+included: backup for sis6-app => (item=backup)
+
+TASK [base : [base] binaries run] **********************************************
+[WARNING]: TASK: base : [base] binaries run: The loop variable 'item' is
+already in use. You should set the `loop_var` value in the `loop_control`
+option for the task to something else to avoid variable collisions and
+unexpected behavior.
+ok: [sis6-app] => (item=htop --version)
+ok: [sis6-app] => (item=gh --version)
+ok: [sis6-app] => (item=yq --version)
+
+TASK [docker : [docker] daemon answers] ****************************************
+ok: [sis6-app]
+
+TASK [docker : [docker] compose plugin present] ********************************
+ok: [sis6-app]
+
+TASK [filesystem : [filesystem] stat layout] ***********************************
+[WARNING]: TASK: filesystem : [filesystem] stat layout: The loop variable
+'item' is already in use. You should set the `loop_var` value in the
+`loop_control` option for the task to something else to avoid variable
+collisions and unexpected behavior.
+ok: [sis6-app] => (item={'path': '/opt/vikunja', 'owner': 'vikunja', 'group': 'vikunja', 'mode': '0775'})
+ok: [sis6-app] => (item={'path': '/etc/vikunja', 'owner': 'root', 'group': 'vikunja', 'mode': '0750'})
+ok: [sis6-app] => (item={'path': '/var/lib/vikunja', 'owner': 'vikunja', 'group': 'vikunja', 'mode': '0750'})
+ok: [sis6-app] => (item={'path': '/var/lib/vikunja/files', 'owner': 'vikunja', 'group': 'vikunja', 'mode': '0750'})
+ok: [sis6-app] => (item={'path': '/var/log/vikunja', 'owner': 'vikunja', 'group': 'adm', 'mode': '0750'})
+ok: [sis6-app] => (item={'path': '/var/backups/vikunja', 'owner': 'root', 'group': 'root', 'mode': '0770'})
+
+TASK [filesystem : [filesystem] owner, group and mode match] *******************
+[WARNING]: TASK: filesystem : [filesystem] owner, group and mode match: The
+loop variable 'item' is already in use. You should set the `loop_var` value in
+the `loop_control` option for the task to something else to avoid variable
+collisions and unexpected behavior.
+ok: [sis6-app] => (item=/opt/vikunja)
+ok: [sis6-app] => (item=/etc/vikunja)
+ok: [sis6-app] => (item=/var/lib/vikunja)
+ok: [sis6-app] => (item=/var/lib/vikunja/files)
+ok: [sis6-app] => (item=/var/log/vikunja)
+ok: [sis6-app] => (item=/var/backups/vikunja)
+
+TASK [filesystem : [filesystem] service user has no login shell] ***************
+ok: [sis6-app]
+
+TASK [users : [users] read memberships] ****************************************
+[WARNING]: TASK: users : [users] read memberships: The loop variable 'item' is
+already in use. You should set the `loop_var` value in the `loop_control`
+option for the task to something else to avoid variable collisions and
+unexpected behavior.
+ok: [sis6-app] => (item=sysadmin1)
+ok: [sis6-app] => (item=devops1)
+ok: [sis6-app] => (item=auditor1)
+ok: [sis6-app] => (item=automation_bot)
+ok: [sis6-app] => (item=backup_op)
+
+TASK [users : [users] every user is in its role groups] ************************
+[WARNING]: TASK: users : [users] every user is in its role groups: The loop
+variable 'item' is already in use. You should set the `loop_var` value in the
+`loop_control` option for the task to something else to avoid variable
+collisions and unexpected behavior.
+ok: [sis6-app] => (item=sysadmin1)
+ok: [sis6-app] => (item=devops1)
+ok: [sis6-app] => (item=auditor1)
+ok: [sis6-app] => (item=automation_bot)
+ok: [sis6-app] => (item=backup_op)
+
+TASK [permissions : [permissions] whole sudoers config is valid] ***************
+ok: [sis6-app]
+
+TASK [permissions : [permissions] each role may run its command] ***************
+[WARNING]: TASK: permissions : [permissions] each role may run its command: The
+loop variable 'item' is already in use. You should set the `loop_var` value in
+the `loop_control` option for the task to something else to avoid variable
+collisions and unexpected behavior.
+ok: [sis6-app] => (item=sysadmin1)
+ok: [sis6-app] => (item=devops1)
+ok: [sis6-app] => (item=auditor1)
+ok: [sis6-app] => (item=automation_bot)
+ok: [sis6-app] => (item=backup_op)
+
+TASK [permissions : [permissions] devops1 may not run arbitrary commands] ******
+ok: [sis6-app]
+
+TASK [permissions : [permissions] read ACLs] ***********************************
+[WARNING]: TASK: permissions : [permissions] read ACLs: The loop variable
+'item' is already in use. You should set the `loop_var` value in the
+`loop_control` option for the task to something else to avoid variable
+collisions and unexpected behavior.
+ok: [sis6-app] => (item=/opt/vikunja)
+ok: [sis6-app] => (item=/var/backups/vikunja)
+ok: [sis6-app] => (item=/var/lib/vikunja)
+ok: [sis6-app] => (item=/var/lib/vikunja/files)
+ok: [sis6-app] => (item=/var/log/vikunja)
+ok: [sis6-app] => (item=/var/log/vikunja/app.log)
+
+TASK [permissions : [permissions] ACL entry exists] ****************************
+[WARNING]: TASK: permissions : [permissions] ACL entry exists: The loop
+variable 'item' is already in use. You should set the `loop_var` value in the
+`loop_control` option for the task to something else to avoid variable
+collisions and unexpected behavior.
+ok: [sis6-app] => (item=deploy on /opt/vikunja)
+ok: [sis6-app] => (item=backup on /var/backups/vikunja)
+ok: [sis6-app] => (item=backup on /var/lib/vikunja)
+ok: [sis6-app] => (item=backup on /var/lib/vikunja/files)
+ok: [sis6-app] => (item=audit on /var/log/vikunja)
+ok: [sis6-app] => (item=audit on /var/log/vikunja/app.log)
+
+TASK [ssh : [ssh] effective sshd config] ***************************************
+ok: [sis6-app]
+
+TASK [ssh : [ssh] hardening is active] *****************************************
+ok: [sis6-app]
+
+TASK [ssh : [ssh] automation_bot key fingerprint] ******************************
+ok: [sis6-app]
+
+TASK [ssh : [ssh] port 22 listens] *********************************************
+ok: [sis6-app]
+
+TASK [vikunja : [vikunja] unit enabled and active] *****************************
+[WARNING]: TASK: vikunja : [vikunja] unit enabled and active: The loop variable
+'item' is already in use. You should set the `loop_var` value in the
+`loop_control` option for the task to something else to avoid variable
+collisions and unexpected behavior.
+ok: [sis6-app] => (item=enabled)
+ok: [sis6-app] => (item=active)
+
+TASK [vikunja : [vikunja] containers running] **********************************
+[WARNING]: TASK: vikunja : [vikunja] containers running: The loop variable
+'item' is already in use. You should set the `loop_var` value in the
+`loop_control` option for the task to something else to avoid variable
+collisions and unexpected behavior.
+ok: [sis6-app] => (item=vikunja)
+ok: [sis6-app] => (item=vikunja-db)
+
+TASK [vikunja : [vikunja] app container runs as service account] ***************
+ok: [sis6-app]
+
+TASK [vikunja : [vikunja] API answers on localhost] ****************************
+ok: [sis6-app]
+
+TASK [vikunja : [vikunja] version] *********************************************
+ok: [sis6-app] => 
+    msg: Vikunja v2.6.0
+
+TASK [caddy : [caddy] service active] ******************************************
+ok: [sis6-app]
+
+TASK [caddy : [caddy] ports 80 and 443 listen] *********************************
+[WARNING]: TASK: caddy : [caddy] ports 80 and 443 listen: The loop variable
+'item' is already in use. You should set the `loop_var` value in the
+`loop_control` option for the task to something else to avoid variable
+collisions and unexpected behavior.
+ok: [sis6-app] => (item=80)
+ok: [sis6-app] => (item=443)
+
+TASK [caddy : [caddy] HTTPS proxies to Vikunja] ********************************
+ok: [sis6-app]
+
+TASK [firewall : [firewall] ufw status] ****************************************
+ok: [sis6-app]
+
+TASK [firewall : [firewall] active, deny incoming, only 22/80/443] *************
+ok: [sis6-app]
+
+TASK [network : [network] default route and DNS work] **************************
+[WARNING]: TASK: network : [network] default route and DNS work: The loop
+variable 'item' is already in use. You should set the `loop_var` value in the
+`loop_control` option for the task to something else to avoid variable
+collisions and unexpected behavior.
+ok: [sis6-app] => (item=ip route show default)
+ok: [sis6-app] => (item=getent hosts github.com)
+
+TASK [network : [network] map saved] *******************************************
+ok: [sis6-app]
+
+TASK [backup : [backup] timer enabled and active] ******************************
+[WARNING]: TASK: backup : [backup] timer enabled and active: The loop variable
+'item' is already in use. You should set the `loop_var` value in the
+`loop_control` option for the task to something else to avoid variable
+collisions and unexpected behavior.
+ok: [sis6-app] => (item=enabled)
+ok: [sis6-app] => (item=active)
+
+TASK [backup : [backup] dump directory is the separate LXD volume] *************
+ok: [sis6-app]
+
+TASK [backup : [backup] run one backup now] ************************************
+ok: [sis6-app]
+
+TASK [backup : [backup] newest dump is a valid gzip with the Vikunja schema] ***
+ok: [sis6-app]
+
+TASK [backup : [backup] result] ************************************************
+ok: [sis6-app] => 
+    msg: /var/backups/vikunja/vikunja-20261206-150759.sql.gz 8717 bytes
+
+PLAY [Smoke tests over the private network] ************************************
+
+TASK [Allowed ports answer from the Oracle host] *******************************
+ok: [sis6-app -> localhost] => (item=22)
+ok: [sis6-app -> localhost] => (item=80)
+ok: [sis6-app -> localhost] => (item=443)
+
+TASK [Internal ports (Vikunja, PostgreSQL, Caddy admin) are closed] ************
+ok: [sis6-app -> localhost] => (item=3456)
+ok: [sis6-app -> localhost] => (item=5432)
+ok: [sis6-app -> localhost] => (item=2019)
+
+PLAY [End-to-end smoke tests through the public URL] ***************************
+
+TASK [Edge tests] **************************************************************
+included: edge for oracle-host
+
+TASK [edge : [edge] host Caddy active and config valid] ************************
+ok: [oracle-host] => (item=systemctl is-active caddy)
+ok: [oracle-host] => (item=caddy validate --adapter caddyfile --config /etc/caddy/Caddyfile)
+
+TASK [edge : [edge] public URL answers with a valid certificate] ***************
+ok: [oracle-host]
+
+TASK [edge : [edge] web UI is served] ******************************************
+ok: [oracle-host]
+
+TASK [edge : [edge] login as demo user] ****************************************
+ok: [oracle-host]
+
+TASK [edge : [edge] create a project through the public API (write to PostgreSQL)] ***
+ok: [oracle-host]
+
+TASK [edge : [edge] read it back and delete it] ********************************
+ok: [oracle-host] => (item=GET)
+ok: [oracle-host] => (item=DELETE)
+
+TASK [edge : [edge] summary] ***************************************************
+ok: [oracle-host] => 
+    msg: 'Vikunja v2.6.0 at https://vikunja.130.61.33.223.sslip.io/ : login, create, read,
+        delete OK'
+
+PLAY RECAP *********************************************************************
+oracle-host                : ok=9    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+sis6-app                   : ok=48   changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+

@@ -1,0 +1,475 @@
+
+PLAY [Vikunja host (app VM)] ***************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [sis6-app]
+
+TASK [base : Install packages from default apt repo] ***************************
+ok: [sis6-app]
+
+TASK [base : Keyrings directory] ***********************************************
+ok: [sis6-app]
+
+TASK [base : Add GitHub CLI signing key] ***************************************
+ok: [sis6-app]
+
+TASK [base : Add GitHub CLI apt repo] ******************************************
+ok: [sis6-app]
+
+TASK [base : Install gh from new repo] *****************************************
+ok: [sis6-app]
+
+TASK [base : Install yq as static binary (no package manager)] *****************
+ok: [sis6-app]
+
+TASK [docker : Add Docker signing key] *****************************************
+ok: [sis6-app]
+
+TASK [docker : Add Docker apt repo] ********************************************
+ok: [sis6-app]
+
+TASK [docker : Install Docker engine and compose plugin] ***********************
+ok: [sis6-app]
+
+TASK [docker : Docker is running and enabled] **********************************
+ok: [sis6-app]
+
+TASK [filesystem : Service group] **********************************************
+ok: [sis6-app]
+
+TASK [filesystem : Service user without login shell] ***************************
+ok: [sis6-app]
+
+TASK [filesystem : Directory layout] *******************************************
+ok: [sis6-app] => (item={'path': '/opt/vikunja', 'owner': 'vikunja', 'group': 'vikunja', 'mode': '0775'})
+ok: [sis6-app] => (item={'path': '/etc/vikunja', 'owner': 'root', 'group': 'vikunja', 'mode': '0750'})
+ok: [sis6-app] => (item={'path': '/var/lib/vikunja', 'owner': 'vikunja', 'group': 'vikunja', 'mode': '0750'})
+ok: [sis6-app] => (item={'path': '/var/lib/vikunja/files', 'owner': 'vikunja', 'group': 'vikunja', 'mode': '0750'})
+ok: [sis6-app] => (item={'path': '/var/log/vikunja', 'owner': 'vikunja', 'group': 'adm', 'mode': '0750'})
+ok: [sis6-app] => (item={'path': '/var/backups/vikunja', 'owner': 'root', 'group': 'root', 'mode': '0770'})
+
+TASK [filesystem : Application env file] ***************************************
+ok: [sis6-app]
+
+TASK [filesystem : Application log file] ***************************************
+ok: [sis6-app]
+
+TASK [users : Role groups] *****************************************************
+ok: [sis6-app] => (item=sysadmin)
+ok: [sis6-app] => (item=deploy)
+ok: [sis6-app] => (item=audit)
+ok: [sis6-app] => (item=automation)
+ok: [sis6-app] => (item=backup)
+
+TASK [users : One user per role] ***********************************************
+ok: [sis6-app] => (item=sysadmin1)
+ok: [sis6-app] => (item=devops1)
+ok: [sis6-app] => (item=auditor1)
+ok: [sis6-app] => (item=automation_bot)
+ok: [sis6-app] => (item=backup_op)
+
+TASK [permissions : File ACLs for role groups] *********************************
+ok: [sis6-app] => (item=deploy rwX /opt/vikunja)
+ok: [sis6-app] => (item=deploy rwX /opt/vikunja (default))
+ok: [sis6-app] => (item=backup rwx /var/backups/vikunja)
+ok: [sis6-app] => (item=backup rwx /var/backups/vikunja (default))
+ok: [sis6-app] => (item=backup rx /var/lib/vikunja)
+ok: [sis6-app] => (item=backup rx /var/lib/vikunja/files)
+ok: [sis6-app] => (item=audit rx /var/log/vikunja)
+ok: [sis6-app] => (item=audit r /var/log/vikunja/app.log)
+
+TASK [permissions : Sudoers drop-ins, validated by visudo] *********************
+ok: [sis6-app] => (item=05-defaults)
+ok: [sis6-app] => (item=10-sysadmin)
+ok: [sis6-app] => (item=20-deploy)
+ok: [sis6-app] => (item=30-audit)
+ok: [sis6-app] => (item=40-automation)
+ok: [sis6-app] => (item=50-backup)
+
+TASK [ssh : Authorized key for automation_bot] *********************************
+ok: [sis6-app]
+
+TASK [ssh : sshd hardening drop-in] ********************************************
+ok: [sis6-app]
+
+TASK [vikunja : Service account ids] *******************************************
+ok: [sis6-app]
+
+TASK [vikunja : Service account may use docker] ********************************
+ok: [sis6-app]
+
+TASK [vikunja : Compose file] **************************************************
+ok: [sis6-app]
+
+TASK [vikunja : Pull images before the unit starts] ****************************
+ok: [sis6-app]
+
+TASK [vikunja : systemd unit] **************************************************
+ok: [sis6-app]
+
+TASK [vikunja : Apply pending restarts now] ************************************
+
+TASK [vikunja : Unit enabled at boot and started] ******************************
+ok: [sis6-app]
+
+TASK [caddy : Add Caddy signing key] *******************************************
+ok: [sis6-app]
+
+TASK [caddy : Add Caddy apt repo] **********************************************
+ok: [sis6-app]
+
+TASK [caddy : Install Caddy] ***************************************************
+ok: [sis6-app]
+
+TASK [caddy : Caddyfile] *******************************************************
+ok: [sis6-app]
+
+TASK [caddy : Caddy enabled and started] ***************************************
+ok: [sis6-app]
+
+TASK [caddy : Apply pending reloads now] ***************************************
+
+TASK [firewall : Allow SSH first to avoid lockout] *****************************
+ok: [sis6-app]
+
+TASK [firewall : Allow HTTP and HTTPS] *****************************************
+ok: [sis6-app] => (item=80)
+ok: [sis6-app] => (item=443)
+
+TASK [firewall : Default policies] *********************************************
+ok: [sis6-app] => (item={'direction': 'incoming', 'policy': 'deny'})
+ok: [sis6-app] => (item={'direction': 'outgoing', 'policy': 'allow'})
+
+TASK [firewall : Enable ufw] ***************************************************
+ok: [sis6-app]
+
+TASK [network : Collect network map] *******************************************
+ok: [sis6-app]
+
+TASK [network : Save network map on host] **************************************
+ok: [sis6-app]
+
+TASK [network : Show network map] **********************************************
+ok: [sis6-app] => 
+    netmap.stdout_lines:
+    - == interfaces ==
+    - 'lo               UNKNOWN        127.0.0.1/8 ::1/128 '
+    - 'docker0          DOWN           172.17.0.1/16 '
+    - 'br-ac9d7ea86907  UP             172.18.0.1/16 fe80::a0b8:2bff:fe6b:c965/64 '
+    - 'veth0fa5e06@if2  UP             fe80::289a:61ff:fe5d:fba0/64 '
+    - 'vethf2b0b70@if2  UP             fe80::c8ca:cbff:fe72:338f/64 '
+    - 'eth0@if445       UP             10.66.6.10/24 metric 100 fe80::216:3eff:fe7c:a6f9/64 '
+    - == routes ==
+    - 'default via 10.66.6.1 dev eth0 proto dhcp src 10.66.6.10 metric 100 '
+    - '10.66.6.0/24 dev eth0 proto kernel scope link src 10.66.6.10 metric 100 '
+    - '10.66.6.1 dev eth0 proto dhcp scope link src 10.66.6.10 metric 100 '
+    - '172.17.0.0/16 dev docker0 proto kernel scope link src 172.17.0.1 linkdown '
+    - '172.18.0.0/16 dev br-ac9d7ea86907 proto kernel scope link src 172.18.0.1 '
+    - == listening ports ==
+    - 'tcp   LISTEN 0      128            0.0.0.0:22        0.0.0.0:*    users:(("sshd",pid=266,fd=3))            '
+    - 'tcp   LISTEN 0      4096         127.0.0.1:3456      0.0.0.0:*    users:(("docker-proxy",pid=4723,fd=8))   '
+    - 'tcp   LISTEN 0      4096         127.0.0.1:2019      0.0.0.0:*    users:(("caddy",pid=5358,fd=9))          '
+    - tcp   LISTEN 0      4096     127.0.0.53%lo:53        0.0.0.0:*    users:(("systemd-resolve",pid=177,fd=14))
+    - 'tcp   LISTEN 0      4096                 *:443             *:*    users:(("caddy",pid=5358,fd=4))          '
+    - 'tcp   LISTEN 0      128               [::]:22           [::]:*    users:(("sshd",pid=266,fd=4))            '
+    - 'tcp   LISTEN 0      4096                 *:80              *:*    users:(("caddy",pid=5358,fd=11))         '
+
+TASK [backup : Backup script] **************************************************
+ok: [sis6-app]
+
+TASK [backup : Backup service (runs as backup_op)] *****************************
+ok: [sis6-app]
+
+TASK [backup : Daily backup timer] *********************************************
+ok: [sis6-app]
+
+TASK [backup : Reload systemd after unit changes] ******************************
+skipping: [sis6-app]
+
+TASK [backup : Timer enabled and started] **************************************
+ok: [sis6-app]
+
+TASK [Wait for the Vikunja API before creating users] **************************
+ok: [sis6-app]
+
+TASK [List Vikunja users] ******************************************************
+ok: [sis6-app]
+
+TASK [Demo user for the defense (registration is disabled)] ********************
+skipping: [sis6-app]
+
+PLAY [Edge proxy (Oracle host)] ************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [oracle-host]
+
+TASK [edge : Read internal root CA of the app VM Caddy] ************************
+ok: [oracle-host -> sis6-app(10.66.6.10)]
+
+TASK [edge : Trust the app VM CA on the edge] **********************************
+ok: [oracle-host]
+
+TASK [edge : Site block in the host Caddyfile] *********************************
+ok: [oracle-host]
+
+TASK [edge : Remove trusted CA on teardown] ************************************
+skipping: [oracle-host]
+
+TASK [edge : Apply reload now] *************************************************
+
+PLAY [Smoke tests on the app VM] ***********************************************
+
+TASK [Run smoke tests of every role] *******************************************
+included: base for sis6-app => (item=base)
+included: docker for sis6-app => (item=docker)
+included: filesystem for sis6-app => (item=filesystem)
+included: users for sis6-app => (item=users)
+included: permissions for sis6-app => (item=permissions)
+included: ssh for sis6-app => (item=ssh)
+included: vikunja for sis6-app => (item=vikunja)
+included: caddy for sis6-app => (item=caddy)
+included: firewall for sis6-app => (item=firewall)
+included: network for sis6-app => (item=network)
+included: backup for sis6-app => (item=backup)
+
+TASK [base : [base] binaries run] **********************************************
+[WARNING]: TASK: base : [base] binaries run: The loop variable 'item' is
+already in use. You should set the `loop_var` value in the `loop_control`
+option for the task to something else to avoid variable collisions and
+unexpected behavior.
+ok: [sis6-app] => (item=htop --version)
+ok: [sis6-app] => (item=gh --version)
+ok: [sis6-app] => (item=yq --version)
+
+TASK [docker : [docker] daemon answers] ****************************************
+ok: [sis6-app]
+
+TASK [docker : [docker] compose plugin present] ********************************
+ok: [sis6-app]
+
+TASK [filesystem : [filesystem] stat layout] ***********************************
+[WARNING]: TASK: filesystem : [filesystem] stat layout: The loop variable
+'item' is already in use. You should set the `loop_var` value in the
+`loop_control` option for the task to something else to avoid variable
+collisions and unexpected behavior.
+ok: [sis6-app] => (item={'path': '/opt/vikunja', 'owner': 'vikunja', 'group': 'vikunja', 'mode': '0775'})
+ok: [sis6-app] => (item={'path': '/etc/vikunja', 'owner': 'root', 'group': 'vikunja', 'mode': '0750'})
+ok: [sis6-app] => (item={'path': '/var/lib/vikunja', 'owner': 'vikunja', 'group': 'vikunja', 'mode': '0750'})
+ok: [sis6-app] => (item={'path': '/var/lib/vikunja/files', 'owner': 'vikunja', 'group': 'vikunja', 'mode': '0750'})
+ok: [sis6-app] => (item={'path': '/var/log/vikunja', 'owner': 'vikunja', 'group': 'adm', 'mode': '0750'})
+ok: [sis6-app] => (item={'path': '/var/backups/vikunja', 'owner': 'root', 'group': 'root', 'mode': '0770'})
+
+TASK [filesystem : [filesystem] owner, group and mode match] *******************
+[WARNING]: TASK: filesystem : [filesystem] owner, group and mode match: The
+loop variable 'item' is already in use. You should set the `loop_var` value in
+the `loop_control` option for the task to something else to avoid variable
+collisions and unexpected behavior.
+ok: [sis6-app] => (item=/opt/vikunja)
+ok: [sis6-app] => (item=/etc/vikunja)
+ok: [sis6-app] => (item=/var/lib/vikunja)
+ok: [sis6-app] => (item=/var/lib/vikunja/files)
+ok: [sis6-app] => (item=/var/log/vikunja)
+ok: [sis6-app] => (item=/var/backups/vikunja)
+
+TASK [filesystem : [filesystem] service user has no login shell] ***************
+ok: [sis6-app]
+
+TASK [users : [users] read memberships] ****************************************
+[WARNING]: TASK: users : [users] read memberships: The loop variable 'item' is
+already in use. You should set the `loop_var` value in the `loop_control`
+option for the task to something else to avoid variable collisions and
+unexpected behavior.
+ok: [sis6-app] => (item=sysadmin1)
+ok: [sis6-app] => (item=devops1)
+ok: [sis6-app] => (item=auditor1)
+ok: [sis6-app] => (item=automation_bot)
+ok: [sis6-app] => (item=backup_op)
+
+TASK [users : [users] every user is in its role groups] ************************
+[WARNING]: TASK: users : [users] every user is in its role groups: The loop
+variable 'item' is already in use. You should set the `loop_var` value in the
+`loop_control` option for the task to something else to avoid variable
+collisions and unexpected behavior.
+ok: [sis6-app] => (item=sysadmin1)
+ok: [sis6-app] => (item=devops1)
+ok: [sis6-app] => (item=auditor1)
+ok: [sis6-app] => (item=automation_bot)
+ok: [sis6-app] => (item=backup_op)
+
+TASK [permissions : [permissions] whole sudoers config is valid] ***************
+ok: [sis6-app]
+
+TASK [permissions : [permissions] each role may run its command] ***************
+[WARNING]: TASK: permissions : [permissions] each role may run its command: The
+loop variable 'item' is already in use. You should set the `loop_var` value in
+the `loop_control` option for the task to something else to avoid variable
+collisions and unexpected behavior.
+ok: [sis6-app] => (item=sysadmin1)
+ok: [sis6-app] => (item=devops1)
+ok: [sis6-app] => (item=auditor1)
+ok: [sis6-app] => (item=automation_bot)
+ok: [sis6-app] => (item=backup_op)
+
+TASK [permissions : [permissions] devops1 may not run arbitrary commands] ******
+ok: [sis6-app]
+
+TASK [permissions : [permissions] read ACLs] ***********************************
+[WARNING]: TASK: permissions : [permissions] read ACLs: The loop variable
+'item' is already in use. You should set the `loop_var` value in the
+`loop_control` option for the task to something else to avoid variable
+collisions and unexpected behavior.
+ok: [sis6-app] => (item=/opt/vikunja)
+ok: [sis6-app] => (item=/var/backups/vikunja)
+ok: [sis6-app] => (item=/var/lib/vikunja)
+ok: [sis6-app] => (item=/var/lib/vikunja/files)
+ok: [sis6-app] => (item=/var/log/vikunja)
+ok: [sis6-app] => (item=/var/log/vikunja/app.log)
+
+TASK [permissions : [permissions] ACL entry exists] ****************************
+[WARNING]: TASK: permissions : [permissions] ACL entry exists: The loop
+variable 'item' is already in use. You should set the `loop_var` value in the
+`loop_control` option for the task to something else to avoid variable
+collisions and unexpected behavior.
+ok: [sis6-app] => (item=deploy on /opt/vikunja)
+ok: [sis6-app] => (item=backup on /var/backups/vikunja)
+ok: [sis6-app] => (item=backup on /var/lib/vikunja)
+ok: [sis6-app] => (item=backup on /var/lib/vikunja/files)
+ok: [sis6-app] => (item=audit on /var/log/vikunja)
+ok: [sis6-app] => (item=audit on /var/log/vikunja/app.log)
+
+TASK [ssh : [ssh] effective sshd config] ***************************************
+ok: [sis6-app]
+
+TASK [ssh : [ssh] hardening is active] *****************************************
+ok: [sis6-app]
+
+TASK [ssh : [ssh] automation_bot key fingerprint] ******************************
+ok: [sis6-app]
+
+TASK [ssh : [ssh] port 22 listens] *********************************************
+ok: [sis6-app]
+
+TASK [vikunja : [vikunja] unit enabled and active] *****************************
+[WARNING]: TASK: vikunja : [vikunja] unit enabled and active: The loop variable
+'item' is already in use. You should set the `loop_var` value in the
+`loop_control` option for the task to something else to avoid variable
+collisions and unexpected behavior.
+ok: [sis6-app] => (item=enabled)
+ok: [sis6-app] => (item=active)
+
+TASK [vikunja : [vikunja] containers running] **********************************
+[WARNING]: TASK: vikunja : [vikunja] containers running: The loop variable
+'item' is already in use. You should set the `loop_var` value in the
+`loop_control` option for the task to something else to avoid variable
+collisions and unexpected behavior.
+ok: [sis6-app] => (item=vikunja)
+ok: [sis6-app] => (item=vikunja-db)
+
+TASK [vikunja : [vikunja] app container runs as service account] ***************
+ok: [sis6-app]
+
+TASK [vikunja : [vikunja] API answers on localhost] ****************************
+ok: [sis6-app]
+
+TASK [vikunja : [vikunja] version] *********************************************
+ok: [sis6-app] => 
+    msg: Vikunja v2.6.0
+
+TASK [caddy : [caddy] service active] ******************************************
+ok: [sis6-app]
+
+TASK [caddy : [caddy] ports 80 and 443 listen] *********************************
+[WARNING]: TASK: caddy : [caddy] ports 80 and 443 listen: The loop variable
+'item' is already in use. You should set the `loop_var` value in the
+`loop_control` option for the task to something else to avoid variable
+collisions and unexpected behavior.
+ok: [sis6-app] => (item=80)
+ok: [sis6-app] => (item=443)
+
+TASK [caddy : [caddy] HTTPS proxies to Vikunja] ********************************
+ok: [sis6-app]
+
+TASK [firewall : [firewall] ufw status] ****************************************
+ok: [sis6-app]
+
+TASK [firewall : [firewall] active, deny incoming, only 22/80/443] *************
+ok: [sis6-app]
+
+TASK [network : [network] default route and DNS work] **************************
+[WARNING]: TASK: network : [network] default route and DNS work: The loop
+variable 'item' is already in use. You should set the `loop_var` value in the
+`loop_control` option for the task to something else to avoid variable
+collisions and unexpected behavior.
+ok: [sis6-app] => (item=ip route show default)
+ok: [sis6-app] => (item=getent hosts github.com)
+
+TASK [network : [network] map saved] *******************************************
+ok: [sis6-app]
+
+TASK [backup : [backup] timer enabled and active] ******************************
+[WARNING]: TASK: backup : [backup] timer enabled and active: The loop variable
+'item' is already in use. You should set the `loop_var` value in the
+`loop_control` option for the task to something else to avoid variable
+collisions and unexpected behavior.
+ok: [sis6-app] => (item=enabled)
+ok: [sis6-app] => (item=active)
+
+TASK [backup : [backup] dump directory is the separate LXD volume] *************
+ok: [sis6-app]
+
+TASK [backup : [backup] run one backup now] ************************************
+ok: [sis6-app]
+
+TASK [backup : [backup] newest dump is a valid gzip with the Vikunja schema] ***
+ok: [sis6-app]
+
+TASK [backup : [backup] result] ************************************************
+ok: [sis6-app] => 
+    msg: /var/backups/vikunja/vikunja-20261206-145418.sql.gz 8714 bytes
+
+PLAY [Smoke tests over the private network] ************************************
+
+TASK [Allowed ports answer from the Oracle host] *******************************
+ok: [sis6-app -> localhost] => (item=22)
+ok: [sis6-app -> localhost] => (item=80)
+ok: [sis6-app -> localhost] => (item=443)
+
+TASK [Internal ports (Vikunja, PostgreSQL, Caddy admin) are closed] ************
+ok: [sis6-app -> localhost] => (item=3456)
+ok: [sis6-app -> localhost] => (item=5432)
+ok: [sis6-app -> localhost] => (item=2019)
+
+PLAY [End-to-end smoke tests through the public URL] ***************************
+
+TASK [Edge tests] **************************************************************
+included: edge for oracle-host
+
+TASK [edge : [edge] host Caddy active and config valid] ************************
+ok: [oracle-host] => (item=systemctl is-active caddy)
+ok: [oracle-host] => (item=caddy validate --adapter caddyfile --config /etc/caddy/Caddyfile)
+
+TASK [edge : [edge] public URL answers with a valid certificate] ***************
+ok: [oracle-host]
+
+TASK [edge : [edge] web UI is served] ******************************************
+ok: [oracle-host]
+
+TASK [edge : [edge] login as demo user] ****************************************
+ok: [oracle-host]
+
+TASK [edge : [edge] create a project through the public API (write to PostgreSQL)] ***
+ok: [oracle-host]
+
+TASK [edge : [edge] read it back and delete it] ********************************
+ok: [oracle-host] => (item=GET)
+ok: [oracle-host] => (item=DELETE)
+
+TASK [edge : [edge] summary] ***************************************************
+ok: [oracle-host] => 
+    msg: 'Vikunja v2.6.0 at https://vikunja.130.61.33.223.sslip.io/ : login, create, read,
+        delete OK'
+
+PLAY RECAP *********************************************************************
+oracle-host                : ok=12   changed=0    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+sis6-app                   : ok=93   changed=0    unreachable=0    failed=0    skipped=2    rescued=0    ignored=0   
+

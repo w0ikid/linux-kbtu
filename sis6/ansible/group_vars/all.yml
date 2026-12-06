@@ -1,0 +1,8 @@
+# Demo account used for the defense and by the end-to-end smoke test.
+demo_user: demo
+demo_email: demo@sis6.lan
+demo_password: "{{ lookup('password', playbook_dir ~ '/credentials/demo_password chars=ascii_letters,digits length=20') }}"
+
+# Caddy internal root CA of the app VM, trusted by the edge proxy.
+edge_ca_path: /etc/caddy/sis6-vikunja-ca.crt
+edge_state: present

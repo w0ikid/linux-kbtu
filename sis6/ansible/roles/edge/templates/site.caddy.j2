@@ -1,0 +1,11 @@
+{{ public_host }} {
+	encode gzip
+	# TLS to the VM as well: its Caddy uses an internal CA that is trusted here.
+	reverse_proxy https://{{ app_ip }} {
+		header_up Host localhost
+		transport http {
+			tls_server_name localhost
+			tls_trust_pool file {{ edge_ca_path }}
+		}
+	}
+}

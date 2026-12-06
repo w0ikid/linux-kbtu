@@ -1,0 +1,51 @@
+- name: "[edge] host Caddy active and config valid"
+  ansible.builtin.command: "{{ item }}"
+  loop:
+    - systemctl is-active caddy
+    - caddy validate --adapter caddyfile --config /etc/caddy/Caddyfile
+  changed_when: false
+
+- name: "[edge] public URL answers with a valid certificate"
+  ansible.builtin.uri:
+    url: "https://{{ public_host }}/api/v1/info"
+    return_content: true
+  register: info
+  retries: 12
+  delay: 5
+  until: info.status == 200
+
+- name: "[edge] web UI is served"
+  ansible.builtin.uri:
+    url: "https://{{ public_host }}/"
+    return_content: true
+  register: ui
+  failed_when: ui.status != 200 or 'Vikunja' not in ui.content
+
+- name: "[edge] login as demo user"
+  ansible.builtin.uri:
+    url: "https://{{ public_host }}/api/v1/login"
+    method: POST
+    body_format: json
+    body: { username: "{{ demo_user }}", password: "{{ demo_password }}" }
+  register: login
+
+- name: "[edge] create a project through the public API (write to PostgreSQL)"
+  ansible.builtin.uri:
+    url: "https://{{ public_host }}/api/v1/projects"
+    method: PUT
+    headers: { Authorization: "Bearer {{ login.json.token }}" }
+    body_format: json
+    body: { title: "smoke-test {{ now(utc=true, fmt='%Y-%m-%d %H:%M:%S') }}" }
+    status_code: [200, 201]
+  register: project
+
+- name: "[edge] read it back and delete it"
+  ansible.builtin.uri:
+    url: "https://{{ public_host }}/api/v1/projects/{{ project.json.id }}"
+    method: "{{ item }}"
+    headers: { Authorization: "Bearer {{ login.json.token }}" }
+  loop: [GET, DELETE]
+
+- name: "[edge] summary"
+  ansible.builtin.debug:
+    msg: "Vikunja {{ info.json.version }} at https://{{ public_host }}/ : login, create, read, delete OK"

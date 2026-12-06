@@ -1,0 +1,4 @@
+- name: Reload edge caddy
+  ansible.builtin.systemd:
+    name: caddy
+    state: reloaded
