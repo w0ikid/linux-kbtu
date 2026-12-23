@@ -1,0 +1,121 @@
+# Monitoring on the Linode: it watches the Oracle side from outside, so it
+# also notices when the whole Oracle host is gone. Alerts go to Telegram.
+- name: Telegram settings are present
+  ansible.builtin.assert:
+    that: [telegram_bot_token | length > 0, telegram_chat_id | length > 0]
+    fail_msg: "Put TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID in ~/.config/linux-kbtu/telegram.env"
+    quiet: true
+
+- name: Directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: "0755"
+  loop:
+    - /opt/monitoring
+    - /opt/monitoring/prometheus
+    - /opt/monitoring/alertmanager
+    - /opt/monitoring/blackbox
+    - /var/lib/node_exporter/textfile
+
+- name: Prometheus, alert rules, blackbox
+  ansible.builtin.template:
+    src: "{{ item.src }}"
+    dest: "/opt/monitoring/{{ item.dest }}"
+    mode: "0644"
+  loop:
+    - { src: prometheus.yml.j2, dest: prometheus/prometheus.yml }
+    - { src: alerts.yml.j2, dest: prometheus/alerts.yml }
+    - { src: blackbox.yml.j2, dest: blackbox/blackbox.yml }
+    - { src: docker-compose.yml.j2, dest: docker-compose.yml }
+  register: configs
+
+# The bot token is a secret: readable by root and by the alertmanager user (nobody).
+- name: Alertmanager config (Telegram)
+  ansible.builtin.template:
+    src: alertmanager.yml.j2
+    dest: /opt/monitoring/alertmanager/alertmanager.yml
+    owner: root
+    group: "65534"
+    mode: "0640"
+  register: am_config
+  no_log: true
+
+- name: Telegram message template
+  ansible.builtin.copy:
+    src: telegram.tmpl
+    dest: /opt/monitoring/alertmanager/telegram.tmpl
+    mode: "0644"
+  register: am_tmpl
+
+- name: Monitoring stack is running
+  ansible.builtin.command: >
+    docker compose -f /opt/monitoring/docker-compose.yml up -d
+    {{ '--force-recreate' if configs.changed or am_config.changed or am_tmpl.changed else '' }}
+  register: up
+  changed_when: "'Started' in up.stderr or 'Recreated' in up.stderr"
+
+# ---------------------------------------------- offsite freshness metric
+- name: Offsite freshness metric script
+  ansible.builtin.copy:
+    dest: /usr/local/bin/sis6-offsite-metrics
+    mode: "0755"
+    content: |
+      #!/usr/bin/env bash
+      # Age of the newest offsite snapshot, without the repository key
+      # (only file times are read). Read by node_exporter.
+      set -euo pipefail
+      D=/srv/restic/sis6/snapshots
+      OUT=/var/lib/node_exporter/textfile/offsite.prom
+      last=0; count=0
+      if [[ -d $D ]] && [[ -n $(ls -A "$D") ]]; then
+        last=$(stat -c %Y "$D/$(ls -1t "$D" | head -1)")
+        count=$(ls -1 "$D" | wc -l)
+      fi
+      printf 'sis6_offsite_last_snapshot_timestamp_seconds %s\nsis6_offsite_snapshots %s\n' "$last" "$count" > "$OUT.tmp"
+      mv "$OUT.tmp" "$OUT"
+
+- name: Offsite metric service and timer (every 5 minutes)
+  ansible.builtin.copy:
+    dest: "/etc/systemd/system/{{ item.name }}"
+    mode: "0644"
+    content: "{{ item.content }}"
+  loop:
+    - name: sis6-offsite-metrics.service
+      content: |
+        [Unit]
+        Description=Offsite backup freshness for Prometheus
+        [Service]
+        Type=oneshot
+        ExecStart=/usr/local/bin/sis6-offsite-metrics
+    - name: sis6-offsite-metrics.timer
+      content: |
+        [Unit]
+        Description=Offsite backup freshness every 5 minutes
+        [Timer]
+        OnBootSec=1min
+        OnUnitActiveSec=5min
+        [Install]
+        WantedBy=timers.target
+  loop_control:
+    label: "{{ item.name }}"
+  register: metric_units
+
+- name: Reload systemd after unit changes
+  ansible.builtin.systemd:
+    daemon_reload: true
+  when: metric_units.changed
+
+- name: Offsite metric timer enabled
+  ansible.builtin.systemd:
+    name: sis6-offsite-metrics.timer
+    enabled: true
+    state: started
+
+- name: Prometheus is ready
+  ansible.builtin.uri:
+    url: http://127.0.0.1:9090/-/ready
+  register: ready
+  retries: 24
+  delay: 5
+  until: ready.status == 200

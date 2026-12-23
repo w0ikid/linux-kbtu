@@ -18,5 +18,5 @@ terraform {
 }
 
 # The API token comes from the LINODE_TOKEN environment variable
-# (~/.config/sis6/linode.env on the Oracle host), never from a file in git.
+# (~/.config/linux-kbtu/linode.env on the Oracle host), never from a file in git.
 provider "linode" {}

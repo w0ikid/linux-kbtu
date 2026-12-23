@@ -1,0 +1,33 @@
+# Managed by Ansible (final/ansible/roles/standby). Same images as the primary.
+services:
+  vikunja:
+    image: {{ vikunja_image }}
+    container_name: standby-vikunja
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:3456:3456"
+    env_file: /etc/standby/app.env
+    volumes:
+      # Bind mount owned by the uid of the Vikunja image (1000).
+      - /var/lib/standby/files:/app/vikunja/files
+    restart: unless-stopped
+
+  db:
+    image: {{ postgres_image }}
+    container_name: standby-db
+    environment:
+      POSTGRES_USER: vikunja
+      POSTGRES_PASSWORD: "{{ standby_db_password }}"
+      POSTGRES_DB: vikunja
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vikunja"]
+      interval: 10s
+      retries: 5
+    restart: unless-stopped
+
+volumes:
+  pgdata:

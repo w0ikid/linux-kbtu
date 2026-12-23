@@ -1,7 +1,7 @@
 # Second server of the project: Linode in Amsterdam.
-# Long-lived: sis6/destroy.sh keeps it, sis6/destroy.sh --all removes it.
+# Long-lived: final/destroy.sh keeps it, final/destroy.sh --all removes it.
 # It holds the offsite backups, the warm standby of Vikunja and the monitoring.
-# Everything on it is configured by Ansible (../../sis6/ansible).
+# Everything on it is configured by Ansible (../../final/ansible).
 
 locals {
   # The only IPv4 of the server (no private IP is requested).

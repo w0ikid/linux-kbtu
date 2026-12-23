@@ -1,0 +1,21 @@
+# Same settings as SIS4 (sis4/inventory/group_vars/all.yml), plus final-project values.
+app_user: vikunja
+app_group: vikunja
+
+yq_version: v4.44.3
+
+vikunja_image: vikunja/vikunja:2.6.0
+postgres_image: postgres:17-alpine
+
+# Caddy inside the container serves "localhost" with its own internal CA.
+# The edge Caddy on the Oracle host trusts that CA and is the only public entry.
+caddy_site: localhost
+vikunja_public_url: "https://{{ public_host }}/"
+
+# Secrets are generated on the control node on the first run, kept out of git.
+vikunja_db_password: "{{ lookup('password', playbook_dir ~ '/credentials/' ~ inventory_hostname ~ '_db chars=ascii_letters,digits length=32') }}"
+vikunja_jwt_secret: "{{ lookup('password', playbook_dir ~ '/credentials/' ~ inventory_hostname ~ '_jwt chars=hexdigits length=64') }}"
+
+firewall_ports: [22, 80, 443]
+
+backup_keep: 7

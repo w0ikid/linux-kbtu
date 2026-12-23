@@ -1,0 +1,175 @@
+# Final project: full configuration of the Vikunja platform on two servers.
+# Run by ../deploy.sh after OpenTofu has created the app container (Oracle, LXD) and
+# the Linode (Amsterdam).
+#
+#   Oracle host  (Frankfurt) : edge Caddy, WireGuard client, node_exporter, watchdog
+#     └ sis6-app (LXD container)    : Vikunja + PostgreSQL, nightly dump + offsite copy
+#   Linode       (Amsterdam) : WireGuard server, offsite backups (restic, append-only),
+#                              warm standby Vikunja, Prometheus + Alertmanager -> Telegram
+
+- name: Linode base (same users, sudo, SSH and firewall rules as the app container)
+  hosts: standby
+  become: true
+  roles:
+    - docker        # container runtime
+    - users         # SIS2: role groups and users
+    - ssh           # SIS2: automation key, sshd hardening
+    - firewall      # SIS3: ufw, deny incoming except 22/80/443
+
+- name: WireGuard tunnel Oracle host <-> Linode
+  hosts: edge:standby
+  become: true
+  roles:
+    - wireguard
+
+- name: Offsite backup server (Linode)
+  hosts: standby
+  become: true
+  roles:
+    - offsite
+
+- name: Vikunja host (app container)
+  hosts: vikunja
+  become: true
+  roles:
+    - base          # SIS3: packages (apt, extra apt repo, static binary)
+    - docker        # container runtime
+    - filesystem    # SIS1: service account and directory layout
+    - users         # SIS2: role groups and users
+    - permissions   # SIS2: ACLs and sudoers
+    - ssh           # SIS2: automation key, sshd hardening
+    - vikunja       # SIS2: Vikunja + PostgreSQL compose stack under systemd
+    - caddy         # SIS3: reverse proxy with TLS inside the container
+    - firewall      # SIS3: ufw, deny incoming except 22/80/443
+    - network       # SIS3: network map
+    - backup        # Final project: nightly pg_dump to a separate LXD volume
+  post_tasks:
+    - name: Wait for the Vikunja API before creating users
+      ansible.builtin.uri:
+        url: http://127.0.0.1:3456/api/v1/info
+      register: api
+      retries: 24
+      delay: 5
+      until: api.status == 200
+
+    - name: List Vikunja users
+      ansible.builtin.command: docker exec vikunja /app/vikunja/vikunja user list
+      register: users
+      changed_when: false
+
+    - name: Demo user for the defense (registration is disabled)
+      ansible.builtin.command: >
+        docker exec vikunja /app/vikunja/vikunja user create
+        --username {{ demo_user }} --email {{ demo_email }} --password {{ demo_password }}
+      when: users.stdout is not search('\\b' ~ demo_user ~ '\\b')
+      no_log: true
+
+- name: Edge proxy (Oracle host)
+  hosts: edge
+  become: true
+  roles:
+    - edge
+
+- name: Warm standby and monitoring (Linode)
+  hosts: standby
+  become: true
+  roles:
+    - standby       # Vikunja rebuilt nightly from the offsite backup
+    - monitoring    # Prometheus, blackbox, Alertmanager -> Telegram
+
+- name: Watchdog of the monitoring (Oracle host)
+  hosts: edge
+  become: true
+  roles:
+    - watchdog      # node_exporter for the Linode + check that the Linode monitoring is alive
+
+- name: Smoke tests on the app container
+  hosts: vikunja
+  become: true
+  gather_facts: false
+  tags: [test]
+  tasks:
+    - name: Run smoke tests of every role
+      ansible.builtin.include_role:
+        name: "{{ item }}"
+        tasks_from: test
+      loop: [base, docker, filesystem, users, permissions, ssh, vikunja, caddy, firewall, network, backup]
+
+- name: Smoke tests over the private network
+  hosts: vikunja
+  gather_facts: false
+  tags: [test]
+  tasks:
+    - name: Allowed ports answer from the Oracle host
+      ansible.builtin.wait_for:
+        host: "{{ ansible_host }}"
+        port: "{{ item }}"
+        timeout: 10
+      loop: "{{ firewall_ports }}"
+      delegate_to: localhost
+
+    - name: Internal ports (Vikunja, PostgreSQL, Caddy admin) are closed
+      ansible.builtin.wait_for:
+        host: "{{ ansible_host }}"
+        port: "{{ item }}"
+        state: stopped
+        timeout: 5
+      loop: [3456, 5432, 2019]
+      delegate_to: localhost
+
+- name: Smoke tests of the tunnel
+  hosts: edge:standby
+  become: true
+  gather_facts: false
+  tags: [test]
+  tasks:
+    - name: Tunnel tests
+      ansible.builtin.include_role:
+        name: wireguard
+        tasks_from: test
+
+- name: Smoke tests on the Linode
+  hosts: standby
+  become: true
+  gather_facts: false
+  tags: [test]
+  tasks:
+    - name: Run smoke tests of every role
+      ansible.builtin.include_role:
+        name: "{{ item }}"
+        tasks_from: test
+      loop: [docker, users, ssh, firewall, offsite, standby, monitoring]
+
+- name: Linode is closed from the Internet except 22/80/443
+  hosts: standby
+  gather_facts: false
+  tags: [test]
+  tasks:
+    - name: Open ports answer from the Oracle host
+      ansible.builtin.wait_for:
+        host: "{{ ansible_host }}"
+        port: "{{ item }}"
+        timeout: 10
+      loop: [22, 80, 443]
+      delegate_to: localhost
+
+    - name: Internal ports (restic, Prometheus, Alertmanager, exporters, Vikunja, PostgreSQL) are closed
+      ansible.builtin.wait_for:
+        host: "{{ ansible_host }}"
+        port: "{{ item }}"
+        state: stopped
+        timeout: 5
+      loop: [8000, 9090, 9093, 9100, 9115, 3456, 5432]
+      delegate_to: localhost
+
+- name: End-to-end smoke tests through the public URL
+  hosts: edge
+  become: true
+  gather_facts: false
+  tags: [test]
+  tasks:
+    - name: Edge and watchdog tests
+      ansible.builtin.include_role:
+        name: "{{ item }}"
+        tasks_from: test
+      loop: [edge, watchdog]

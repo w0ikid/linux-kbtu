@@ -1,6 +1,6 @@
 # Защита: команды для показа
 
-Шпаргалка к финальной защите SIS6. Подробное описание проекта лежит в [sis6/README.md](sis6/README.md).
+Шпаргалка к финальной защите. Подробное описание проекта лежит в [final/README.md](final/README.md).
 
 | Что | Адрес |
 |---|---|
@@ -49,7 +49,7 @@ lxc list
 
 ```bash
 cd ~/linux-kbtu
-tofu -chdir=sis6/tofu state list
+tofu -chdir=final/tofu state list
 tofu -chdir=infra/linode state list
 ```
 
@@ -60,7 +60,7 @@ tofu -chdir=infra/linode state list
 Пароли для входа (на Oracle):
 
 ```bash
-cat ~/linux-kbtu/sis6/ansible/credentials/demo_password; echo
+cat ~/linux-kbtu/final/ansible/credentials/demo_password; echo
 cat ~/linux-kbtu/infra/linode/credentials/monitor_password; echo
 ```
 
@@ -79,7 +79,7 @@ lxc exec sis6-app -- docker ps
 
 ```bash
 cd ~/linux-kbtu
-./sis6/smoke_test.sh
+./final/smoke_test.sh
 ```
 
 Около 2 минут. Внизу `PLAY RECAP` с `failed=0` на трёх машинах (`linode-ams`, `oracle-host`, `sis6-app`).
@@ -91,25 +91,25 @@ cd ~/linux-kbtu
 Холодный прогон: перед ним был `destroy.sh --all --purge`, то есть не было ни серверов, ни state, ни скачанных образов.
 
 ```bash
-cd ~/linux-kbtu/sis6/logs/runs
+cd ~/linux-kbtu/final/logs/runs
 head -40 deploy-20261223T161422Z.log     # начало: "до запуска" всё по нулям
 tail -45 deploy-20261223T161422Z.log     # конец: таблица этапов, 662 s (11 min 02 s)
 ```
 
-Тот же лог на GitHub: [sis6/logs/runs/deploy-20261223T161422Z.log](sis6/logs/runs/deploy-20261223T161422Z.log).
+Тот же лог на GitHub: [final/logs/runs/deploy-20261223T161422Z.log](final/logs/runs/deploy-20261223T161422Z.log).
 
 Запустить вживую (на уже поднятом проекте около 3 минут, ничего не меняется, `changed=0`):
 
 ```bash
 cd ~/linux-kbtu
-./sis6/deploy.sh
+./final/deploy.sh
 ```
 
 Полностью с нуля (11 минут, удаляет оба сервера, у Linode будет **новый IP**):
 
 ```bash
-./sis6/destroy.sh --all --purge
-./sis6/deploy.sh
+./final/destroy.sh --all --purge
+./final/deploy.sh
 ```
 
 ---
@@ -199,5 +199,5 @@ lxc exec sis6-app -- ls /etc/sudoers.d/
 
 ```bash
 cd ~/linux-kbtu
-git check-ignore -v sis6/ansible/credentials infra/linode/credentials sis6/tofu/terraform.tfstate
+git check-ignore -v final/ansible/credentials infra/linode/credentials final/tofu/terraform.tfstate
 ```
