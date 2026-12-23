@@ -1,5 +1,7 @@
 # linux-kbtu
 
+Commands for the defense demo: [DEMO.md](DEMO.md).
+
 - `sis1/` filesystem layout for Vikunja
 - `sis2/` roles, users, permissions, SSH, systemd unit (`run_all.sh <pubkey>`)
 - `sis3/` package install, network map, ufw firewall, smoke test
