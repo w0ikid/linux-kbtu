@@ -1,0 +1,316 @@
+15:30:23 
+15:30:23 ==> Ansible: remove edge proxy block from the host Caddyfile
+15:30:24 
+15:30:24 PLAY [Remove edge proxy configuration] *****************************************
+15:30:24 
+15:30:24 TASK [Gathering Facts] *********************************************************
+15:30:25 ok: [oracle-host]
+15:30:25 
+15:30:25 TASK [edge : Read internal root CA of the app VM Caddy] ************************
+15:30:25 skipping: [oracle-host]
+15:30:25 
+15:30:25 TASK [edge : Trust the app VM CA on the edge] **********************************
+15:30:25 skipping: [oracle-host]
+15:30:25 
+15:30:25 TASK [edge : Site block in the host Caddyfile] *********************************
+15:30:26 changed: [oracle-host]
+15:30:26 
+15:30:26 TASK [edge : Remove trusted CA on teardown] ************************************
+15:30:26 changed: [oracle-host]
+15:30:26 
+15:30:26 TASK [edge : Apply reload now] *************************************************
+15:30:26 
+15:30:26 RUNNING HANDLER [edge : Reload edge caddy] *************************************
+15:30:27 changed: [oracle-host]
+15:30:27 
+15:30:27 PLAY RECAP *********************************************************************
+15:30:27 oracle-host                : ok=4    changed=3    unreachable=0    failed=0    skipped=2    rescued=0    ignored=0   
+15:30:27 
+15:30:27 
+15:30:27 ==> OpenTofu: destroy infrastructure
+15:30:28 lxd_image.ubuntu: Refreshing state...
+15:30:28 lxd_storage_volume.backups: Refreshing state... [name=sis6-backups]
+15:30:28 lxd_network.bridge: Refreshing state... [name=sis6br0]
+15:30:28 tls_private_key.ssh: Refreshing state... [id=a78f25379a7fbd5bde06784ac05c52c64c1ed439]
+15:30:28 terraform_data.host_firewall: Refreshing state... [id=ea5fd66a-0f24-3f7b-cbb6-78d5479f0a96]
+15:30:28 lxd_profile.base: Refreshing state... [name=sis6-base]
+15:30:29 local_sensitive_file.ssh_private_key: Refreshing state... [id=cf1571d6485747c3535ff78a3913e2b1d3948785]
+15:30:29 local_file.inventory: Refreshing state... [id=3b86b82a20c5e6a9da60b3cb2ea01fc402fc4f80]
+15:30:29 lxd_instance.app: Refreshing state... [name=sis6-app]
+15:30:29 
+15:30:29 OpenTofu used the selected providers to generate the following execution
+15:30:29 plan. Resource actions are indicated with the following symbols:
+15:30:29   - destroy
+15:30:29 
+15:30:29 OpenTofu will perform the following actions:
+15:30:29 
+15:30:29   # local_sensitive_file.ssh_private_key will be destroyed
+15:30:29   - resource "local_sensitive_file" "ssh_private_key" {
+15:30:29       - content              = (sensitive value) -> null
+15:30:29       - content_base64sha256 = "d1X9C7sYExODF+r7YT3AGVrUmmtdYpvO/h/XWOdFW1M=" -> null
+15:30:29       - content_base64sha512 = "csgJ2BtQEzjpnYtTiK1SD+EJFl9QigQ4PVO+7QieDaGQir8H0+uS/sDcfIQeK7jrASTRDKWkrhnd4OHJMXpuSQ==" -> null
+15:30:29       - content_md5          = "1c56a91ac0d6ef7d426c8c86543dff40" -> null
+15:30:29       - content_sha1         = "cf1571d6485747c3535ff78a3913e2b1d3948785" -> null
+15:30:29       - content_sha256       = "7755fd0bbb1813138317eafb613dc0195ad49a6b5d629bcefe1fd758e7455b53" -> null
+15:30:29       - content_sha512       = "72c809d81b501338e99d8b5388ad520fe109165f508a04383d53beed089e0da1908abf07d3eb92fec0dc7c841e2bb8eb0124d10ca5a4ae19dde0e1c9317a6e49" -> null
+15:30:29       - directory_permission = "0700" -> null
+15:30:29       - file_permission      = "0600" -> null
+15:30:29       - filename             = "./sis6_ed25519" -> null
+15:30:29       - id                   = "cf1571d6485747c3535ff78a3913e2b1d3948785" -> null
+15:30:29     }
+15:30:29 
+15:30:29   # lxd_image.ubuntu will be destroyed
+15:30:29   - resource "lxd_image" "ubuntu" {
+15:30:29       - aliases        = [] -> null
+15:30:29       - copied_aliases = [] -> null
+15:30:29       - created_at     = 1794182400 -> null
+15:30:29       - fingerprint    = "cf091285fb62c89548f63b066822fb273fc1d9a65b5d3da4c3aa00de3df76ffa" -> null
+15:30:29       - project        = "default" -> null
+15:30:29       - resource_id    = ":cf091285fb62c89548f63b066822fb273fc1d9a65b5d3da4c3aa00de3df76ffa" -> null
+15:30:29       - source_image   = {
+15:30:29           - architecture = "aarch64" -> null
+15:30:29           - copy_aliases = false -> null
+15:30:29           - image        = "ubuntu:22.04" -> null
+15:30:29           - type         = "container" -> null
+15:30:29         } -> null
+15:30:29     }
+15:30:29 
+15:30:29   # lxd_instance.app will be destroyed
+15:30:29   - resource "lxd_instance" "app" {
+15:30:29       - allow_restart = false -> null
+15:30:29       - config        = {
+15:30:29           - "limits.cpu"     = "2"
+15:30:29           - "limits.memory"  = "2GiB"
+15:30:29           - "user.user-data" = <<-EOT
+15:30:29                 #cloud-config
+15:30:29                 # Bootstrap only: SSH key for Ansible and Python. Ansible does the rest.
+15:30:29                 ssh_authorized_keys:
+15:30:29                   - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIsgYSOgg6Gj9+SECRX6xuAGAQiGt02u8QNjlMOViBAU
+15:30:29                 package_update: true
+15:30:29                 packages:
+15:30:29                   - python3
+15:30:29                   - acl
+15:30:29             EOT
+15:30:29         } -> null
+15:30:29       - description   = "SIS6 Vikunja host (configured by Ansible)" -> null
+15:30:29       - ephemeral     = false -> null
+15:30:29       - execs         = {
+15:30:29           - "wait_cloud_init" = {
+15:30:29               - command       = [
+15:30:29                   - "/bin/sh",
+15:30:29                   - "-c",
+15:30:29                   - "cloud-init status --wait >/dev/null; test -s /home/ubuntu/.ssh/authorized_keys",
+15:30:29                 ] -> null
+15:30:29               - enabled       = true -> null
+15:30:29               - environment   = {} -> null
+15:30:29               - exit_code     = 0 -> null
+15:30:29               - fail_on_error = true -> null
+15:30:29               - record_output = false -> null
+15:30:29               - run_count     = 1 -> null
+15:30:29               - stderr        = "" -> null
+15:30:29               - stdout        = "" -> null
+15:30:29               - trigger       = "once" -> null
+15:30:29               - working_dir   = "" -> null
+15:30:29             },
+15:30:29         } -> null
+15:30:29       - image         = "cf091285fb62c89548f63b066822fb273fc1d9a65b5d3da4c3aa00de3df76ffa" -> null
+15:30:29       - interfaces    = {
+15:30:29           - "eth0" = {
+15:30:29               - ips   = [
+15:30:29                   - {
+15:30:29                       - address = "10.66.6.10" -> null
+15:30:29                       - family  = "inet" -> null
+15:30:29                       - scope   = "global" -> null
+15:30:29                     },
+15:30:29                   - {
+15:30:29                       - address = "fe80::216:3eff:fe38:a8d8" -> null
+15:30:29                       - family  = "inet6" -> null
+15:30:29                       - scope   = "link" -> null
+15:30:29                     },
+15:30:29                 ] -> null
+15:30:29               - name  = "eth0" -> null
+15:30:29               - state = "up" -> null
+15:30:29               - type  = "broadcast" -> null
+15:30:29             },
+15:30:29         } -> null
+15:30:29       - ipv4_address  = "172.18.0.1" -> null
+15:30:29       - mac_address   = "56:a5:5c:8d:8e:69" -> null
+15:30:29       - name          = "sis6-app" -> null
+15:30:29       - profiles      = [
+15:30:29           - "sis6-base",
+15:30:29         ] -> null
+15:30:29       - project       = "default" -> null
+15:30:29       - running       = true -> null
+15:30:29       - status        = "Running" -> null
+15:30:29       - type          = "container" -> null
+15:30:29 
+15:30:29       - device {
+15:30:29           - name       = "backups" -> null
+15:30:29           - properties = {
+15:30:29               - "path"   = "/var/backups/vikunja"
+15:30:29               - "pool"   = "default"
+15:30:29               - "source" = "sis6-backups"
+15:30:29             } -> null
+15:30:29           - type       = "disk" -> null
+15:30:29         }
+15:30:29       - device {
+15:30:29           - name       = "eth0" -> null
+15:30:29           - properties = {
+15:30:29               - "ipv4.address" = "10.66.6.10"
+15:30:29               - "name"         = "eth0"
+15:30:29               - "network"      = "sis6br0"
+15:30:29             } -> null
+15:30:29           - type       = "nic" -> null
+15:30:29         }
+15:30:29       - device {
+15:30:29           - name       = "root" -> null
+15:30:29           - properties = {
+15:30:29               - "path" = "/"
+15:30:29               - "pool" = "default"
+15:30:29               - "size" = "10GiB"
+15:30:29             } -> null
+15:30:29           - type       = "disk" -> null
+15:30:29         }
+15:30:29 
+15:30:29       - wait_for {
+15:30:29           - nic  = "eth0" -> null
+15:30:29           - type = "ipv4" -> null
+15:30:29         }
+15:30:29     }
+15:30:29 
+15:30:29   # lxd_network.bridge will be destroyed
+15:30:29   - resource "lxd_network" "bridge" {
+15:30:29       - config       = {
+15:30:29           - "dns.domain"       = "sis6.lan"
+15:30:29           - "ipv4.address"     = "10.66.6.1/24"
+15:30:29           - "ipv4.dhcp.ranges" = "10.66.6.100-10.66.6.200"
+15:30:29           - "ipv4.nat"         = "true"
+15:30:29           - "ipv6.address"     = "none"
+15:30:29         } -> null
+15:30:29       - description  = "SIS6 private network (managed by OpenTofu)" -> null
+15:30:29       - ipv4_address = "10.66.6.1/24" -> null
+15:30:29       - managed      = true -> null
+15:30:29       - members      = {} -> null
+15:30:29       - name         = "sis6br0" -> null
+15:30:29       - project      = "default" -> null
+15:30:29       - type         = "bridge" -> null
+15:30:29     }
+15:30:29 
+15:30:29   # lxd_profile.base will be destroyed
+15:30:29   - resource "lxd_profile" "base" {
+15:30:29       - config      = {
+15:30:29           - "boot.autostart"                       = "true"
+15:30:29           - "security.nesting"                     = "true"
+15:30:29           - "security.syscalls.intercept.mknod"    = "true"
+15:30:29           - "security.syscalls.intercept.setxattr" = "true"
+15:30:29         } -> null
+15:30:29       - description = "SIS6 common VM settings (managed by OpenTofu)" -> null
+15:30:29       - name        = "sis6-base" -> null
+15:30:29       - project     = "default" -> null
+15:30:29 
+15:30:29       - device {
+15:30:29           - name       = "eth0" -> null
+15:30:29           - properties = {
+15:30:29               - "name"    = "eth0"
+15:30:29               - "network" = "sis6br0"
+15:30:29             } -> null
+15:30:29           - type       = "nic" -> null
+15:30:29         }
+15:30:29       - device {
+15:30:29           - name       = "root" -> null
+15:30:29           - properties = {
+15:30:29               - "path" = "/"
+15:30:29               - "pool" = "default"
+15:30:29             } -> null
+15:30:29           - type       = "disk" -> null
+15:30:29         }
+15:30:29     }
+15:30:29 
+15:30:29   # lxd_storage_volume.backups will be destroyed
+15:30:29   - resource "lxd_storage_volume" "backups" {
+15:30:29       - config       = {
+15:30:29           - "size" = "2GiB"
+15:30:29         } -> null
+15:30:29       - content_type = "filesystem" -> null
+15:30:29       - location     = "none" -> null
+15:30:29       - name         = "sis6-backups" -> null
+15:30:29       - pool         = "default" -> null
+15:30:29       - project      = "default" -> null
+15:30:29       - type         = "custom" -> null
+15:30:29     }
+15:30:29 
+15:30:29   # terraform_data.host_firewall will be destroyed
+15:30:29   - resource "terraform_data" "host_firewall" {
+15:30:29       - id     = "ea5fd66a-0f24-3f7b-cbb6-78d5479f0a96" -> null
+15:30:29       - input  = "sis6br0" -> null
+15:30:29       - output = "sis6br0" -> null
+15:30:29     }
+15:30:29 
+15:30:29   # tls_private_key.ssh will be destroyed
+15:30:29   - resource "tls_private_key" "ssh" {
+15:30:29       - algorithm                     = "ED25519" -> null
+15:30:29       - ecdsa_curve                   = "P224" -> null
+15:30:29       - id                            = "a78f25379a7fbd5bde06784ac05c52c64c1ed439" -> null
+15:30:29       - private_key_openssh           = (sensitive value) -> null
+15:30:29       - private_key_pem               = (sensitive value) -> null
+15:30:29       - private_key_pem_pkcs8         = (sensitive value) -> null
+15:30:29       - public_key_fingerprint_md5    = "6b:db:df:1b:1c:71:ee:29:f8:01:2c:8d:58:fd:64:76" -> null
+15:30:29       - public_key_fingerprint_sha256 = "SHA256:FfGXV6fSNclyjRTfqSmBI9XHV0QYxFx2bQb8whvW3VE" -> null
+15:30:29       - public_key_openssh            = <<-EOT
+15:30:29             ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIsgYSOgg6Gj9+SECRX6xuAGAQiGt02u8QNjlMOViBAU
+15:30:29         EOT -> null
+15:30:29       - public_key_pem                = <<-EOT
+15:30:29             -----BEGIN PUBLIC KEY-----
+15:30:29             MCowBQYDK2VwAyEAiyBhI6CDoaP35IQJFfrG4AYBCIa3Ta7xA2OUw5WIEBQ=
+15:30:29             -----END PUBLIC KEY-----
+15:30:29         EOT -> null
+15:30:29       - rsa_bits                      = 2048 -> null
+15:30:29     }
+15:30:29 
+15:30:29 Plan: 0 to add, 0 to change, 8 to destroy.
+15:30:29 
+15:30:29 Changes to Outputs:
+15:30:29   - app_vm      = {
+15:30:29       - sis6-app = "10.66.6.10"
+15:30:29     } -> null
+15:30:29   - network     = {
+15:30:29       - bridge  = "sis6br0"
+15:30:29       - cidr    = "10.66.6.0/24"
+15:30:29       - gateway = "10.66.6.1"
+15:30:29     } -> null
+15:30:29   - ssh_example = "ssh -i /home/ubuntu/linux-kbtu/sis6/tofu/sis6_ed25519 ubuntu@10.66.6.10" -> null
+15:30:29   - url         = "https://vikunja.130.61.33.223.sslip.io/" -> null
+15:30:29 lxd_instance.app: Destroying... [name=sis6-app]
+15:30:29 local_sensitive_file.ssh_private_key: Destroying... [id=cf1571d6485747c3535ff78a3913e2b1d3948785]
+15:30:29 local_sensitive_file.ssh_private_key: Destruction complete after 0s
+15:30:33 lxd_instance.app: Destruction complete after 5s
+15:30:33 terraform_data.host_firewall: Destroying... [id=ea5fd66a-0f24-3f7b-cbb6-78d5479f0a96]
+15:30:33 terraform_data.host_firewall: Provisioning with 'local-exec'...
+15:30:33 terraform_data.host_firewall (local-exec): Executing: ["/bin/bash" "-c" "BR=sis6br0\nsudo iptables -D DOCKER-USER -i $BR -j ACCEPT 2>/dev/null || true\nsudo iptables -D DOCKER-USER -o $BR -j ACCEPT 2>/dev/null || true\nsudo iptables -D INPUT -i $BR -j ACCEPT 2>/dev/null || true\n"]
+15:30:33 lxd_image.ubuntu: Destroying...
+15:30:33 lxd_profile.base: Destroying... [name=sis6-base]
+15:30:33 tls_private_key.ssh: Destroying... [id=a78f25379a7fbd5bde06784ac05c52c64c1ed439]
+15:30:33 tls_private_key.ssh: Destruction complete after 0s
+15:30:33 lxd_storage_volume.backups: Destroying... [name=sis6-backups]
+15:30:33 lxd_profile.base: Destruction complete after 0s
+15:30:34 lxd_storage_volume.backups: Destruction complete after 0s
+15:30:34 terraform_data.host_firewall: Destruction complete after 0s
+15:30:34 lxd_network.bridge: Destroying... [name=sis6br0]
+15:30:34 lxd_image.ubuntu: Destruction complete after 0s
+15:30:34 lxd_network.bridge: Destruction complete after 0s
+15:30:34 
+15:30:34 Destroy complete! Resources: 8 destroyed.
+15:30:34 
+15:30:34 ==> Remove generated secrets
+15:30:34 
+15:30:34 ==> Purge caches (OpenTofu providers, Ansible collections)
+15:30:34 
+15:30:34 ==> Left on the host
+15:30:34 sis6 instances: 0
+15:30:34 sis6 networks:  0
+15:30:35 sis6 volumes:   0
+15:30:35 cached images:  0
+15:30:35 edge blocks in host Caddyfile: 0
+15:30:35 tofu providers: none
+15:30:35 collections:    none
+15:30:35 Done in 12s. Log: /home/ubuntu/linux-kbtu/sis6/logs/runs/destroy-20261223T153023Z.log

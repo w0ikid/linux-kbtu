@@ -2,33 +2,69 @@
 # SIS6: one command that builds the whole project from scratch.
 #   1. OpenTofu: network, profile, backup volume, app VM (LXD)
 #   2. Ansible:  everything inside the VM + edge proxy on the host
-#   3. Smoke tests (part of the playbook, tag "test")
+#   3. Smoke tests (the playbook plays tagged "test")
+# Every line is written with a timestamp to logs/runs/deploy-<time>.log,
+# and every stage reports how long it took.
 # Run on the Oracle host from the repository: ./sis6/deploy.sh
 set -euo pipefail
 cd "$(dirname "$(readlink -f "$0")")"
 export PATH="$HOME/.venvs/ansible/bin:$PATH"
+# Ansible prints the time of every task and the slowest tasks at the end.
+export ANSIBLE_CALLBACKS_ENABLED=ansible.posix.profile_tasks,ansible.posix.timer
+export PROFILE_TASKS_TASK_OUTPUT_LIMIT=15
+ANSIBLE_ARGS=("$@")
 
-step() { printf '\n\033[1;34m==> %s\033[0m\n' "$*"; }
-start=$(date +%s)
+mkdir -p logs/runs
+LOG="logs/runs/deploy-$(date -u +%Y%m%dT%H%M%SZ).log"
+exec > >(while IFS= read -r line; do printf '%s %s\n' "$(date +%T)" "$line"; done | tee -a "$LOG") 2>&1
 
-step "Checking tools"
-for t in tofu lxc ansible-playbook caddy; do
-  command -v "$t" >/dev/null || { echo "missing: $t" >&2; exit 1; }
+STAGES=() TIMES=()
+stage() {
+  local name=$1 start
+  shift
+  printf '\n==> %s\n' "$name"
+  start=$(date +%s)
+  "$@"
+  TIMES+=($(( $(date +%s) - start )))
+  STAGES+=("$name")
+  printf '<== %s: %ss\n' "$name" "${TIMES[-1]}"
+}
+
+preflight() {
+  echo "host: $(hostname), $(uname -srm), $(date -u '+%F %T UTC')"
+  for t in tofu lxc ansible-playbook caddy; do
+    command -v "$t" >/dev/null || { echo "missing: $t" >&2; exit 1; }
+  done
+  tofu version | sed -n 1p; ansible --version | sed -n 1p; lxc version | sed -n 1p
+  echo "-- state before the run (empty = from scratch)"
+  echo "sis6 instances: $(lxc list sis6 -f csv -c n | tr '\n' ' ')"
+  echo "sis6 networks:  $(lxc network list -f csv | grep -c '^sis6' || true)"
+  echo "cached images:  $(lxc image list -f csv | grep -c . || true)"
+  echo "tofu resources: $(grep -c '"mode": "managed"' tofu/terraform.tfstate 2>/dev/null || true)"
+  echo "tofu providers: $( [[ -d tofu/.terraform ]] && echo cached || echo none)"
+  echo "collections:    $( [[ -d ansible/collections ]] && echo cached || echo none)"
+}
+
+tofu_init()  { tofu -chdir=tofu init -input=false -no-color; }
+tofu_apply() { tofu -chdir=tofu apply -input=false -auto-approve -no-color; }
+collections() { (cd ansible && ansible-galaxy collection install -r requirements.yml); }
+configure()  { (cd ansible && ansible-playbook site.yml --skip-tags test "${ANSIBLE_ARGS[@]}"); }
+smoke()      { (cd ansible && ansible-playbook site.yml --tags test "${ANSIBLE_ARGS[@]}"); }
+
+T0=$(date +%s)
+stage "Preflight"                          preflight
+stage "OpenTofu init (providers)"          tofu_init
+stage "OpenTofu apply (network, VM)"       tofu_apply
+stage "Ansible collections"                collections
+stage "Ansible configuration"              configure
+stage "Smoke tests"                        smoke
+TOTAL=$(( $(date +%s) - T0 ))
+
+printf '\n==> Summary\n'
+for i in "${!STAGES[@]}"; do
+  printf '  %-32s %5ss  %3s%%\n' "${STAGES[$i]}" "${TIMES[$i]}" "$(( TIMES[i] * 100 / (TOTAL > 0 ? TOTAL : 1) ))"
 done
-tofu version | sed -n 1p; ansible --version | sed -n 1p; lxc version | sed -n 1p
-
-step "OpenTofu: infrastructure"
-tofu -chdir=tofu init -input=false >/dev/null
-tofu -chdir=tofu apply -input=false -auto-approve
-
-step "Ansible: collections"
-ansible-galaxy collection install -r ansible/requirements.yml >/dev/null
-
-step "Ansible: configuration and smoke tests"
-cd ansible
-ansible-playbook site.yml "$@"
-cd ..
-
-step "Done in $(( $(date +%s) - start ))s"
-tofu -chdir=tofu output
+printf '  %-32s %5ss  (%dm%02ds)\n' "TOTAL" "$TOTAL" $((TOTAL / 60)) $((TOTAL % 60))
+tofu -chdir=tofu output -no-color
 echo "Demo login: demo, password in $(pwd)/ansible/credentials/demo_password"
+echo "Log: $(pwd)/$LOG"
