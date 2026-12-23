@@ -43,3 +43,10 @@
     name: vikunja
     enabled: true
     state: started
+
+# The unit is oneshot, so systemd keeps it "active" even when a container was
+# stopped by hand. Bring the stack up on every run; changed only if it started something.
+- name: Containers are running
+  ansible.builtin.command: docker compose -f /opt/vikunja/docker-compose.yml up -d
+  register: compose_up
+  changed_when: "'Started' in compose_up.stderr or 'Created' in compose_up.stderr"
