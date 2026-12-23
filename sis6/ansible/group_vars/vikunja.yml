@@ -2,16 +2,6 @@
 app_user: vikunja
 app_group: vikunja
 
-role_groups: [sysadmin, deploy, audit, automation, backup]
-role_users:
-  - { name: sysadmin1, groups: [sysadmin] }
-  - { name: devops1, groups: [deploy] }
-  - { name: auditor1, groups: [audit, adm, systemd-journal] }
-  - { name: automation_bot, groups: [automation] }
-  - { name: backup_op, groups: [backup] }
-
-ssh_allow_groups: [ubuntu, sysadmin, deploy, audit, automation, backup]
-
 yq_version: v4.44.3
 
 vikunja_image: vikunja/vikunja:2.6.0

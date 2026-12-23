@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 # Nightly PostgreSQL dump of Vikunja. Runs as backup_op: the only root
 # command it may run is the pg_dump allowed in /etc/sudoers.d/50-backup.
+# 1. local copy on the separate LXD volume (newest $KEEP kept)
+# 2. offsite copy: restic, encrypted here, sent through the WireGuard tunnel
+#    to the append-only REST server on the Linode (Amsterdam)
 set -euo pipefail
 DIR=/var/backups/vikunja
 KEEP=${KEEP:-7}
@@ -11,3 +14,10 @@ mv "$OUT.tmp" "$OUT"
 # Keep only the newest $KEEP dumps.
 ls -1t "$DIR"/vikunja-*.sql.gz | tail -n +"$((KEEP + 1))" | xargs -r rm -f
 echo "backup written: $OUT ($(stat -c %s "$OUT") bytes)"
+
+if [[ -r /etc/vikunja-backup/offsite.env ]]; then
+  set -a; . /etc/vikunja-backup/offsite.env; set +a
+  restic cat config >/dev/null 2>&1 || restic init
+  restic backup --stdin --stdin-filename vikunja.sql.gz --tag vikunja --host sis6-app < "$OUT"
+  echo "offsite copy sent"
+fi

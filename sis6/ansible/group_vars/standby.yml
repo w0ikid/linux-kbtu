@@ -1,0 +1,13 @@
+# Linode (Amsterdam): offsite backups, warm standby of Vikunja, monitoring.
+firewall_ports: [22, 80, 443]
+
+vikunja_image: vikunja/vikunja:2.6.0
+postgres_image: postgres:17-alpine
+standby_db_password: "{{ lookup('password', long_lived_credentials ~ '/standby_db chars=ascii_letters,digits length=32') }}"
+standby_jwt_secret: "{{ lookup('password', long_lived_credentials ~ '/standby_jwt chars=hexdigits length=64') }}"
+
+rest_server_image: restic/rest-server:0.13.0
+prometheus_image: prom/prometheus:v3.1.0
+alertmanager_image: prom/alertmanager:v0.28.1
+blackbox_image: prom/blackbox-exporter:v0.25.0
+node_exporter_image: prom/node-exporter:v1.8.2

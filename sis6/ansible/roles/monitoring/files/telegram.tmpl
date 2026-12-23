@@ -1,0 +1,10 @@
+{{ define "sis6.telegram" -}}
+{{ range .Alerts -}}
+{{ if eq .Status "firing" }}{{ if eq .Labels.severity "critical" }}🔴{{ else }}⚠️{{ end }} <b>{{ .Annotations.summary }}</b>
+{{ .Annotations.description }}
+<i>{{ .Labels.alertname }} · с {{ .StartsAt.Format "15:04:05 UTC" }}</i>
+{{ else }}✅ <b>Починилось:</b> {{ .Annotations.summary }}
+<i>{{ .Labels.alertname }} · {{ .StartsAt.Format "15:04:05" }} → {{ .EndsAt.Format "15:04:05 UTC" }}</i>
+{{ end }}
+{{ end -}}
+{{- end }}

@@ -1,0 +1,54 @@
+- name: "[monitoring] configs are valid (promtool, amtool)"
+  ansible.builtin.command: "{{ item }}"
+  loop:
+    - docker exec mon-prometheus promtool check config /etc/prometheus/prometheus.yml
+    - docker exec mon-alertmanager amtool check-config /etc/alertmanager/alertmanager.yml
+  changed_when: false
+
+- name: "[monitoring] fresh offsite metric"
+  ansible.builtin.systemd:
+    name: sis6-offsite-metrics.service
+    state: started
+  changed_when: false
+
+- name: "[monitoring] every target is scraped and every probe succeeds"
+  ansible.builtin.uri:
+    url: "http://127.0.0.1:9090/api/v1/query?query={{ 'up == 0 or probe_success == 0' | urlencode }}"
+    return_content: true
+  register: down
+  retries: 12
+  delay: 10
+  until: down.json.data.result | length == 0
+
+- name: "[monitoring] targets"
+  ansible.builtin.uri:
+    url: http://127.0.0.1:9090/api/v1/targets?state=active
+  register: targets
+
+- name: "[monitoring] alert rules loaded"
+  ansible.builtin.uri:
+    url: http://127.0.0.1:9090/api/v1/rules
+  register: rules
+
+- name: "[monitoring] Alertmanager is ready and has the Telegram receiver"
+  ansible.builtin.uri:
+    url: http://127.0.0.1:9093/api/v2/status
+  register: am
+  failed_when: "'telegram_configs' not in am.json.config.original"
+
+- name: "[monitoring] UI asks for a login, health check does not"
+  ansible.builtin.uri:
+    url: "https://{{ monitor_host }}{{ item.path }}"
+    status_code: "{{ item.code }}"
+  loop:
+    - { path: /-/healthy, code: 200 }
+    - { path: /, code: 401 }
+  delegate_to: localhost
+  become: false
+
+- name: "[monitoring] result"
+  ansible.builtin.debug:
+    msg: >-
+      {{ targets.json.data.activeTargets | length }} targets up,
+      {{ rules.json.data.groups | map(attribute='rules') | flatten | length }} alert rules,
+      Telegram receiver configured, UI https://{{ monitor_host }}/

@@ -1,0 +1,25 @@
+- name: "[offsite] REST server listens on the tunnel address only"
+  ansible.builtin.shell: ss -Hltn 'sport = :8000' | awk '{print $4}'
+  register: listen
+  changed_when: false
+  failed_when: listen.stdout_lines != [wg_ips['linode-ams'] ~ ':8000']
+
+- name: "[offsite] newest snapshot (written by the backup test a moment ago)"
+  ansible.builtin.shell: |
+    set -o pipefail
+    f=$(ls -1t /srv/restic/sis6/snapshots | head -1)
+    age=$(( $(date +%s) - $(stat -c %Y /srv/restic/sis6/snapshots/$f) ))
+    echo "snapshot ${f:0:8} written ${age}s ago, $(ls /srv/restic/sis6/snapshots | wc -l) in total"
+    [ "$age" -lt 900 ]
+  args:
+    executable: /bin/bash
+  register: snap
+  changed_when: false
+
+- name: "[offsite] repository opens with the key and passes a check"
+  ansible.builtin.command: restic -r /srv/restic/sis6 --password-file /etc/restic-sis6.pass --no-lock check
+  changed_when: false
+
+- name: "[offsite] result"
+  ansible.builtin.debug:
+    msg: "{{ snap.stdout }}"

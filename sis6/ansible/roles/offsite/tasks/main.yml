@@ -1,0 +1,48 @@
+# Offsite backups: restic REST server on the Linode, reachable only through
+# the WireGuard tunnel. Append-only: the Oracle side can add snapshots but
+# cannot delete or overwrite them, so a compromised primary cannot wipe them.
+- name: Tools (htpasswd for the REST server, restic for restores)
+  ansible.builtin.apt:
+    name: [apache2-utils, restic]
+    install_recommends: false
+
+- name: Repository directory
+  ansible.builtin.file:
+    path: /srv/restic
+    state: directory
+    mode: "0700"
+
+- name: REST server login for the Oracle side (bcrypt)
+  ansible.builtin.shell: |
+    htpasswd -vb /srv/restic/.htpasswd sis6 "$PASS" 2>/dev/null && exit 0
+    htpasswd -bBc /srv/restic/.htpasswd sis6 "$PASS" && echo changed
+  environment:
+    PASS: "{{ offsite_rest_password }}"
+  register: htp
+  changed_when: "'changed' in htp.stdout"
+  no_log: true
+
+- name: Compose directory
+  ansible.builtin.file:
+    path: /opt/offsite
+    state: directory
+    mode: "0750"
+
+- name: Compose file
+  ansible.builtin.template:
+    src: docker-compose.yml.j2
+    dest: /opt/offsite/docker-compose.yml
+    mode: "0640"
+  register: compose
+
+- name: REST server is running
+  ansible.builtin.command: docker compose -f /opt/offsite/docker-compose.yml up -d {{ '--force-recreate' if compose.changed or htp.changed else '' }}
+  register: up
+  changed_when: "'Started' in up.stderr or 'Recreated' in up.stderr"
+
+- name: Repository password for restores on this host
+  ansible.builtin.copy:
+    content: "{{ restic_password }}"
+    dest: /etc/restic-sis6.pass
+    mode: "0600"
+  no_log: true

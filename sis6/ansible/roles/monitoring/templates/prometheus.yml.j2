@@ -1,0 +1,55 @@
+# Managed by Ansible (sis6/ansible/roles/monitoring).
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+rule_files: [alerts.yml]
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ["127.0.0.1:9093"]
+
+scrape_configs:
+  - job_name: prometheus
+    static_configs:
+      - targets: ["127.0.0.1:9090"]
+
+  # Host metrics: the Linode itself and the Oracle host through the tunnel.
+  - job_name: node
+    static_configs:
+      - targets: ["127.0.0.1:9100"]
+        labels: { host: linode }
+      - targets: ["{{ wg_ips['oracle-host'] }}:9100"]
+        labels: { host: oracle }
+
+  - job_name: offsite-rest
+    static_configs:
+      - targets: ["{{ wg_ips['linode-ams'] }}:8000"]
+
+  # Sites as a user sees them: HTTPS, certificate, JSON answer of the API.
+  - job_name: http
+    metrics_path: /probe
+    params: { module: [http_2xx] }
+    static_configs:
+      - targets: ["https://{{ public_host }}/api/v1/info"]
+        labels: { site: primary }
+      - targets: ["https://{{ standby_host }}/api/v1/info"]
+        labels: { site: standby }
+    relabel_configs: &blackbox
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: 127.0.0.1:9115
+
+  - job_name: tcp
+    metrics_path: /probe
+    params: { module: [tcp_connect] }
+    static_configs:
+      - targets: ["{{ oracle_public_ip }}:22"]
+        labels: { check: oracle-host }
+      - targets: ["{{ hostvars[groups['vikunja'][0]]['ansible_host'] }}:443"]
+        labels: { check: app-vm-via-tunnel }
+    relabel_configs: *blackbox

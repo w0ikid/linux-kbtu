@@ -4,6 +4,30 @@
     dest: /usr/local/bin/vikunja-backup
     mode: "0755"
 
+- name: restic for the offsite copy
+  ansible.builtin.apt:
+    name: restic
+    install_recommends: false
+
+- name: Settings directory of the backup role (the backup group only)
+  ansible.builtin.file:
+    path: /etc/vikunja-backup
+    state: directory
+    owner: root
+    group: backup
+    mode: "0750"
+
+- name: Offsite repository settings (readable by the backup group only)
+  ansible.builtin.copy:
+    dest: /etc/vikunja-backup/offsite.env
+    owner: root
+    group: backup
+    mode: "0640"
+    content: |
+      RESTIC_REPOSITORY={{ offsite_repo }}
+      RESTIC_PASSWORD={{ restic_password }}
+  no_log: true
+
 - name: Backup service (runs as backup_op)
   ansible.builtin.copy:
     dest: /etc/systemd/system/vikunja-backup.service
@@ -19,6 +43,7 @@
       User=backup_op
       Group=backup
       Environment=KEEP={{ backup_keep }}
+      Environment=HOME=/home/backup_op
       ExecStart=/usr/local/bin/vikunja-backup
   register: backup_unit
 

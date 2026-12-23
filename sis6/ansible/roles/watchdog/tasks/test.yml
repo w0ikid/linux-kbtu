@@ -1,0 +1,21 @@
+- name: "[watchdog] node_exporter listens on the tunnel address only"
+  ansible.builtin.shell: ss -Hltn 'sport = :9100' | awk '{print $4}'
+  register: ne
+  changed_when: false
+  failed_when: ne.stdout_lines != [wg_ips['oracle-host'] ~ ':9100']
+
+- name: "[watchdog] timer active"
+  ansible.builtin.command: systemctl is-active sis6-watchdog.timer
+  changed_when: false
+
+- name: "[watchdog] one check now"
+  ansible.builtin.systemd:
+    name: sis6-watchdog.service
+    state: started
+  changed_when: false
+
+- name: "[watchdog] last check saw the monitoring alive"
+  ansible.builtin.command: cat /var/lib/sis6-watchdog/state
+  register: wd
+  changed_when: false
+  failed_when: wd.stdout != 'ok'

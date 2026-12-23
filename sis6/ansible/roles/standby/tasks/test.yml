@@ -1,0 +1,59 @@
+# Fresh backup right before the restore, so both sides hold the same rows.
+- name: "[standby] take a fresh backup on the primary (also sent offsite)"
+  ansible.builtin.systemd:
+    name: vikunja-backup.service
+    state: started
+  delegate_to: "{{ groups['vikunja'][0] }}"
+  become: true
+  changed_when: false
+
+- name: "[standby] rebuild the standby from the newest offsite backup"
+  ansible.builtin.command: /usr/local/bin/sis6-standby-restore
+  register: restore
+  changed_when: false
+
+- name: "[standby] rows in the primary database"
+  ansible.builtin.command: >
+    docker exec vikunja-db psql -tA -U vikunja vikunja
+    -c "select (select count(*) from users) || ' ' || (select count(*) from projects) || ' ' || (select count(*) from tasks)"
+  delegate_to: "{{ groups['vikunja'][0] }}"
+  become: true
+  register: primary_rows
+  changed_when: false
+
+- name: "[standby] rows in the restored standby database"
+  ansible.builtin.command: >
+    docker exec standby-db psql -tA -U vikunja vikunja
+    -c "select (select count(*) from users) || ' ' || (select count(*) from projects) || ' ' || (select count(*) from tasks)"
+  register: standby_rows
+  changed_when: false
+
+- name: "[standby] standby holds the same users, projects and tasks as the primary"
+  ansible.builtin.assert:
+    that: primary_rows.stdout == standby_rows.stdout
+    fail_msg: "primary {{ primary_rows.stdout }} != standby {{ standby_rows.stdout }}"
+    quiet: true
+
+- name: "[standby] public standby URL with a valid certificate"
+  ansible.builtin.uri:
+    url: "https://{{ standby_host }}/api/v1/info"
+  register: info
+  retries: 12
+  delay: 5
+  until: info.status == 200
+  delegate_to: localhost
+  become: false
+
+- name: "[standby] demo user logs in on the standby (data came from the backup)"
+  ansible.builtin.uri:
+    url: "https://{{ standby_host }}/api/v1/login"
+    method: POST
+    body_format: json
+    body: { username: "{{ demo_user }}", password: "{{ demo_password }}" }
+  delegate_to: localhost
+  become: false
+  no_log: true
+
+- name: "[standby] result"
+  ansible.builtin.debug:
+    msg: "{{ restore.stdout_lines[-1] }}; primary = standby = {{ standby_rows.stdout }} (users projects tasks); https://{{ standby_host }}/"

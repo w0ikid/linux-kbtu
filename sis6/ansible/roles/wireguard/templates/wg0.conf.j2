@@ -1,0 +1,32 @@
+# Managed by Ansible (linux-kbtu/sis6/ansible/roles/wireguard).
+{% if inventory_hostname in groups['standby'] %}
+{% set peer = groups['edge'][0] %}
+# Linode side: listens, the Oracle host connects to it.
+[Interface]
+Address = {{ wg_ips[inventory_hostname] }}/24
+ListenPort = {{ wg_port }}
+{% else %}
+{% set peer = groups['standby'][0] %}
+# Oracle side: connects out (no inbound UDP port needed in the OCI security list).
+[Interface]
+Address = {{ wg_ips[inventory_hostname] }}/24
+{% endif %}
+# The private key stays in wg0.key and never appears in this file.
+PostUp = wg set %i private-key /etc/wireguard/wg0.key
+MTU = 1420
+{% if inventory_hostname in groups['edge'] %}
+# Only the Linode monitoring may read node_exporter on this host.
+PostUp = iptables -I INPUT -i %i -s {{ wg_ips[peer] }} -p tcp --dport 9100 -j ACCEPT
+PostDown = iptables -D INPUT -i %i -s {{ wg_ips[peer] }} -p tcp --dport 9100 -j ACCEPT
+{% endif %}
+
+[Peer]
+# {{ peer }}
+PublicKey = {{ hostvars[peer]['wg_public_key'] }}
+{% if inventory_hostname in groups['standby'] %}
+AllowedIPs = {{ wg_ips[peer] }}/32, {{ wg_app_network }}
+{% else %}
+Endpoint = {{ hostvars[peer]['ansible_host'] }}:{{ hostvars[peer]['wg_port'] }}
+AllowedIPs = {{ wg_ips[peer] }}/32
+PersistentKeepalive = 25
+{% endif %}

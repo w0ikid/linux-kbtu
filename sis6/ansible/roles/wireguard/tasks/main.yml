@@ -1,0 +1,60 @@
+# WireGuard tunnel between the Oracle host and the Linode.
+# Every host makes its own key pair; only public keys leave the host.
+- name: WireGuard tools
+  ansible.builtin.apt:
+    name: wireguard-tools
+    install_recommends: false
+
+- name: Key directory
+  ansible.builtin.file:
+    path: /etc/wireguard
+    state: directory
+    mode: "0700"
+
+- name: Private key, generated on the host itself
+  ansible.builtin.shell: |
+    umask 077
+    wg genkey > /etc/wireguard/wg0.key
+    wg pubkey < /etc/wireguard/wg0.key > /etc/wireguard/wg0.pub
+  args:
+    creates: /etc/wireguard/wg0.key
+
+- name: Read public key
+  ansible.builtin.slurp:
+    src: /etc/wireguard/wg0.pub
+  register: wg_pub
+
+- name: Publish public key to the other host
+  ansible.builtin.set_fact:
+    wg_public_key: "{{ wg_pub.content | b64decode | trim }}"
+
+- name: Tunnel config
+  ansible.builtin.template:
+    src: wg0.conf.j2
+    dest: /etc/wireguard/wg0.conf
+    mode: "0600"
+  notify: Restart wireguard
+
+# Linode: the UDP port is open in ufw (the Cloud Firewall lets only the Oracle
+# host reach it). Through the tunnel only the restic REST server is allowed.
+- name: ufw rules on the Linode
+  community.general.ufw:
+    rule: allow
+    port: "{{ item.port }}"
+    proto: "{{ item.proto }}"
+    interface: "{{ item.interface | default(omit) }}"
+    direction: "{{ 'in' if item.interface is defined else omit }}"
+    from_ip: "{{ item.from | default('any') }}"
+  loop:
+    - { port: "{{ wg_port }}", proto: udp }
+    - { port: "8000", proto: tcp, interface: wg0, from: "{{ wg_ips['oracle-host'] }}" }
+  when: inventory_hostname in groups['standby']
+
+- name: Tunnel enabled at boot and up
+  ansible.builtin.systemd:
+    name: wg-quick@wg0
+    enabled: true
+    state: started
+
+- name: Apply restart now
+  ansible.builtin.meta: flush_handlers

@@ -1,0 +1,96 @@
+# Oracle host side of the monitoring:
+#  * node_exporter for the Linode Prometheus, on the tunnel address only;
+#  * watchdog: the Oracle host checks the Linode monitoring, so a dead
+#    monitoring server is reported too ("who watches the watchman").
+- name: node_exporter
+  ansible.builtin.apt:
+    name: prometheus-node-exporter
+    install_recommends: false
+
+- name: node_exporter listens on the WireGuard address only
+  ansible.builtin.copy:
+    dest: /etc/default/prometheus-node-exporter
+    mode: "0644"
+    content: |
+      ARGS="--web.listen-address={{ wg_ips['oracle-host'] }}:9100"
+  register: ne_args
+
+- name: Drop-in directory
+  ansible.builtin.file:
+    path: /etc/systemd/system/prometheus-node-exporter.service.d
+    state: directory
+    mode: "0755"
+
+- name: node_exporter starts after the tunnel and retries
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/prometheus-node-exporter.service.d/10-sis6.conf
+    mode: "0644"
+    content: |
+      [Unit]
+      After=wg-quick@wg0.service
+      Wants=wg-quick@wg0.service
+      [Service]
+      Restart=always
+      RestartSec=5
+  register: ne_dropin
+
+- name: Telegram settings for the watchdog (root only)
+  ansible.builtin.copy:
+    dest: /etc/sis6-watchdog.env
+    mode: "0600"
+    content: |
+      TELEGRAM_BOT_TOKEN={{ telegram_bot_token }}
+      TELEGRAM_CHAT_ID={{ telegram_chat_id }}
+      CHECK_URL=https://{{ monitor_host }}/-/healthy
+  no_log: true
+
+- name: Watchdog script
+  ansible.builtin.copy:
+    src: sis6-watchdog
+    dest: /usr/local/bin/sis6-watchdog
+    mode: "0755"
+
+- name: Watchdog service and timer (every 2 minutes)
+  ansible.builtin.copy:
+    dest: "/etc/systemd/system/{{ item.name }}"
+    mode: "0644"
+    content: "{{ item.content }}"
+  loop:
+    - name: sis6-watchdog.service
+      content: |
+        [Unit]
+        Description=Check that the Linode monitoring is alive
+        [Service]
+        Type=oneshot
+        EnvironmentFile=/etc/sis6-watchdog.env
+        StateDirectory=sis6-watchdog
+        ExecStart=/usr/local/bin/sis6-watchdog
+    - name: sis6-watchdog.timer
+      content: |
+        [Unit]
+        Description=Monitoring watchdog every 2 minutes
+        [Timer]
+        OnBootSec=2min
+        OnUnitActiveSec=2min
+        [Install]
+        WantedBy=timers.target
+  loop_control:
+    label: "{{ item.name }}"
+  register: wd_units
+
+- name: Reload systemd
+  ansible.builtin.systemd:
+    daemon_reload: true
+  when: ne_dropin.changed or wd_units.changed
+
+- name: node_exporter running
+  ansible.builtin.systemd:
+    name: prometheus-node-exporter
+    enabled: true
+    state: "{{ 'restarted' if ne_args.changed or ne_dropin.changed else 'started' }}"
+
+- name: Watchdog timer enabled
+  ansible.builtin.systemd:
+    name: sis6-watchdog.timer
+    enabled: true
+    state: started

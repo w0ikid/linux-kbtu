@@ -1,0 +1,21 @@
+#cloud-config
+# Bootstrap only: admin user with the OpenTofu key, Python for Ansible,
+# root login over SSH off. Ansible does the rest.
+users:
+  - name: ubuntu
+    groups: [sudo]
+    shell: /bin/bash
+    sudo: "ALL=(ALL) NOPASSWD:ALL"
+    ssh_authorized_keys:
+      - ${ssh_key}
+package_update: true
+packages:
+  - python3
+  - acl
+write_files:
+  - path: /etc/ssh/sshd_config.d/05-bootstrap.conf
+    content: |
+      PermitRootLogin no
+      PasswordAuthentication no
+runcmd:
+  - systemctl reload ssh

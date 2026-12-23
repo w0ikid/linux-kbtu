@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Runs on the Oracle host. Two failed checks in a row -> Telegram message;
+# one message when it breaks and one when it is back.
+set -uo pipefail
+STATE=/var/lib/sis6-watchdog/state      # ok | fail1 | down
+prev=$(cat "$STATE" 2>/dev/null || echo ok)
+
+send() {
+  curl -fsS -m 10 -o /dev/null "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+    --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" --data-urlencode "parse_mode=HTML" \
+    --data-urlencode "text=$1" || echo "telegram send failed"
+}
+
+if curl -fsS -m 10 -o /dev/null "$CHECK_URL"; then
+  [[ $prev == down ]] && send "✅ <b>Мониторинг на Linode снова работает</b>
+<i>watchdog на Oracle · $(date -u +%H:%M:%S) UTC</i>"
+  echo ok > "$STATE"
+  echo "monitoring ok"
+else
+  case $prev in
+    ok)    echo fail1 > "$STATE" ;;
+    fail1) echo down > "$STATE"
+           send "🔴 <b>Мониторинг на Linode не отвечает</b>
+Алерты Prometheus сейчас не придут. Проверка: $CHECK_URL
+<i>watchdog на Oracle · $(date -u +%H:%M:%S) UTC</i>" ;;
+  esac
+  echo "monitoring check failed ($prev -> $(cat "$STATE"))"
+fi

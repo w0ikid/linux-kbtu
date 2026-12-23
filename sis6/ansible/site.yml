@@ -1,5 +1,32 @@
-# SIS6 final project: full configuration of the Vikunja platform.
-# Run by ../deploy.sh after OpenTofu has created the VM.
+# SIS6 final project: full configuration of the Vikunja platform on two servers.
+# Run by ../deploy.sh after OpenTofu has created the app VM (Oracle, LXD) and
+# the Linode (Amsterdam).
+#
+#   Oracle host  (Frankfurt) : edge Caddy, WireGuard client, node_exporter, watchdog
+#     └ sis6-app (LXD VM)    : Vikunja + PostgreSQL, nightly dump + offsite copy
+#   Linode       (Amsterdam) : WireGuard server, offsite backups (restic, append-only),
+#                              warm standby Vikunja, Prometheus + Alertmanager -> Telegram
+
+- name: Linode base (same users, sudo, SSH and firewall rules as the app VM)
+  hosts: standby
+  become: true
+  roles:
+    - docker        # container runtime
+    - users         # SIS2: role groups and users
+    - ssh           # SIS2: automation key, sshd hardening
+    - firewall      # SIS3: ufw, deny incoming except 22/80/443
+
+- name: WireGuard tunnel Oracle host <-> Linode
+  hosts: edge:standby
+  become: true
+  roles:
+    - wireguard
+
+- name: Offsite backup server (Linode)
+  hosts: standby
+  become: true
+  roles:
+    - offsite
 
 - name: Vikunja host (app VM)
   hosts: vikunja
@@ -43,6 +70,19 @@
   roles:
     - edge
 
+- name: Warm standby and monitoring (Linode)
+  hosts: standby
+  become: true
+  roles:
+    - standby       # Vikunja rebuilt nightly from the offsite backup
+    - monitoring    # Prometheus, blackbox, Alertmanager -> Telegram
+
+- name: Watchdog of the monitoring (Oracle host)
+  hosts: edge
+  become: true
+  roles:
+    - watchdog      # node_exporter for the Linode + check that the Linode monitoring is alive
+
 - name: Smoke tests on the app VM
   hosts: vikunja
   become: true
@@ -77,13 +117,59 @@
       loop: [3456, 5432, 2019]
       delegate_to: localhost
 
+- name: Smoke tests of the tunnel
+  hosts: edge:standby
+  become: true
+  gather_facts: false
+  tags: [test]
+  tasks:
+    - name: Tunnel tests
+      ansible.builtin.include_role:
+        name: wireguard
+        tasks_from: test
+
+- name: Smoke tests on the Linode
+  hosts: standby
+  become: true
+  gather_facts: false
+  tags: [test]
+  tasks:
+    - name: Run smoke tests of every role
+      ansible.builtin.include_role:
+        name: "{{ item }}"
+        tasks_from: test
+      loop: [docker, users, ssh, firewall, offsite, standby, monitoring]
+
+- name: Linode is closed from the Internet except 22/80/443
+  hosts: standby
+  gather_facts: false
+  tags: [test]
+  tasks:
+    - name: Open ports answer from the Oracle host
+      ansible.builtin.wait_for:
+        host: "{{ ansible_host }}"
+        port: "{{ item }}"
+        timeout: 10
+      loop: [22, 80, 443]
+      delegate_to: localhost
+
+    - name: Internal ports (restic, Prometheus, Alertmanager, exporters, Vikunja, PostgreSQL) are closed
+      ansible.builtin.wait_for:
+        host: "{{ ansible_host }}"
+        port: "{{ item }}"
+        state: stopped
+        timeout: 5
+      loop: [8000, 9090, 9093, 9100, 9115, 3456, 5432]
+      delegate_to: localhost
+
 - name: End-to-end smoke tests through the public URL
   hosts: edge
   become: true
   gather_facts: false
   tags: [test]
   tasks:
-    - name: Edge tests
+    - name: Edge and watchdog tests
       ansible.builtin.include_role:
-        name: edge
+        name: "{{ item }}"
         tasks_from: test
+      loop: [edge, watchdog]

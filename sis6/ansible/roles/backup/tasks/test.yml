@@ -13,6 +13,11 @@
     state: started
   changed_when: false
 
+- name: "[backup] the run also sent the offsite copy"
+  ansible.builtin.shell: journalctl -u vikunja-backup.service -n 30 --no-pager | grep -c "offsite copy sent"
+  register: offsite_sent
+  changed_when: false
+
 - name: "[backup] newest dump is a valid gzip with the Vikunja schema"
   ansible.builtin.shell: |
     set -o pipefail

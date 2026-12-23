@@ -1,5 +1,8 @@
-# Removes what the project put on the shared Oracle host (edge site block, CA).
+# Removes what the project put on the shared Oracle host: edge site block and
+# CA, WireGuard tunnel, node_exporter settings, watchdog.
 # The VM, network and volume are removed afterwards by "tofu destroy".
+# The Linode keeps running (offsite backups, monitoring) unless --all is used;
+# its monitoring will report the primary as down, which is the truth.
 - name: Remove edge proxy configuration
   hosts: edge
   become: true
@@ -7,3 +10,33 @@
     edge_state: absent
   roles:
     - edge
+
+- name: Remove tunnel and watchdog from the Oracle host
+  hosts: edge
+  become: true
+  tasks:
+    - name: Stop units
+      ansible.builtin.systemd:
+        name: "{{ item }}"
+        state: stopped
+        enabled: false
+      loop: [sis6-watchdog.timer, wg-quick@wg0, prometheus-node-exporter]
+      failed_when: false
+
+    - name: Remove files
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: absent
+      loop:
+        - /etc/systemd/system/sis6-watchdog.service
+        - /etc/systemd/system/sis6-watchdog.timer
+        - /etc/sis6-watchdog.env
+        - /usr/local/bin/sis6-watchdog
+        - /var/lib/sis6-watchdog
+        - /etc/wireguard/wg0.conf
+        - /etc/systemd/system/prometheus-node-exporter.service.d/10-sis6.conf
+        - /etc/default/prometheus-node-exporter
+
+    - name: Reload systemd
+      ansible.builtin.systemd:
+        daemon_reload: true
