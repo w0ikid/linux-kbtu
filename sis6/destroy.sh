@@ -61,7 +61,7 @@ echo "sis6 volumes:   $(lxc storage volume list default -f csv | grep -c 'sis6' 
 echo "cached images:  $(lxc image list -f csv | grep -c . || true)"
 echo "edge blocks in host Caddyfile: $(grep -c 'SIS6 vikunja' /etc/caddy/Caddyfile || true)"
 echo "wireguard on host: $(systemctl is-active wg-quick@wg0 2>/dev/null || true)"
-echo "linode resources: $(grep -c '"mode": "managed"' $LINODE/terraform.tfstate 2>/dev/null || echo 0)"
+echo "linode resources: $(grep -c '"mode": "managed"' $LINODE/terraform.tfstate 2>/dev/null || true)"
 echo "tofu providers: $( [[ -d tofu/.terraform ]] && echo cached || echo none)"
 echo "collections:    $( [[ -d ansible/collections ]] && echo cached || echo none)"
 echo "Done in $(( $(date +%s) - start ))s. Log: $(pwd)/$LOG"
