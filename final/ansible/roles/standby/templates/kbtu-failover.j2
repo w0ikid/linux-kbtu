@@ -1,0 +1,69 @@
+#!/usr/bin/env bash
+# Managed by Ansible (final/ansible/roles/standby).
+# Manual failover to the Linode, one command:
+#   1. refuse if the primary still answers (no two primaries), unless --force
+#   2. promote the replica: it stops following Oracle and accepts writes
+#   3. point {{ public_domain }} to this server (DuckDNS) and serve it here (Caddy, Let's Encrypt)
+#   4. report to Telegram
+# Usage: kbtu-failover [--force] | --check
+set -euo pipefail
+. /etc/kbtu/failover.env
+FLAG={{ failover_flag }}
+SITE=/etc/caddy/failover/domain.caddy
+t0=$(date +%s)
+say() { printf '[%3ss] %s\n' "$(( $(date +%s) - t0 ))" "$*"; }
+tg() {
+  curl -fsS -m 10 -o /dev/null "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/sendMessage" \
+    --data-urlencode chat_id="$TELEGRAM_CHAT_ID" --data-urlencode text="$1" || true
+}
+in_recovery() { docker exec standby-db psql -tA -U vikunja -d postgres -c 'select pg_is_in_recovery()'; }
+
+if [[ ${1:-} == --check ]]; then
+  [[ -e $FLAG ]] && { echo "failover already active"; exit 1; }
+  [[ $(in_recovery) == t ]] || { echo "standby-db is not a replica"; exit 1; }
+  [[ -n $DUCKDNS_TOKEN ]] || { echo "no DuckDNS token"; exit 1; }
+  echo "ready: replica in recovery, token present, domain $PUBLIC_DOMAIN"
+  exit 0
+fi
+
+if [[ -e $FLAG ]]; then
+  say "failover is already active since $(cat "$FLAG")"
+  exit 0
+fi
+
+say "checking the primary $PRIMARY_URL"
+if curl -fsS -m 10 -o /dev/null "$PRIMARY_URL"; then
+  if [[ ${1:-} != --force ]]; then
+    say "the primary still answers: refusing, two primaries would split the data (use --force)"
+    exit 1
+  fi
+  say "the primary answers, but --force was given"
+fi
+
+say "promoting the replica"
+docker exec standby-db psql -tA -U vikunja -d postgres -c 'select pg_promote(true, 60)' | grep -qx t
+[[ $(in_recovery) == f ]]
+date -u +%FT%TZ > "$FLAG"
+say "database is the primary now: $(docker exec standby-db psql -tA -U vikunja -d vikunja -c 'select count(*) from projects') projects, $(docker exec standby-db psql -tA -U vikunja -d vikunja -c 'select count(*) from tasks') tasks"
+
+say "starting Vikunja on the promoted database"
+docker compose -f /opt/standby/docker-compose.yml --profile failover up -d vikunja 2>/dev/null
+for _ in $(seq 60); do curl -fsS -o /dev/null http://127.0.0.1:3456/api/v1/info && break; sleep 1; done
+
+say "DuckDNS: $PUBLIC_DOMAIN -> $LINODE_IP"
+curl -fsS -m 15 "https://www.duckdns.org/update?domains=$DUCKDNS_NAME&token=$DUCKDNS_TOKEN&ip=$LINODE_IP" | grep -qx OK
+
+say "Caddy: serving $PUBLIC_DOMAIN here"
+printf '%s {\n\tencode gzip\n\treverse_proxy 127.0.0.1:3456\n}\n' "$PUBLIC_DOMAIN" > "$SITE"
+caddy validate --adapter caddyfile --config /etc/caddy/Caddyfile >/dev/null 2>&1
+systemctl reload caddy
+
+say "waiting for https://$PUBLIC_DOMAIN (certificate from Let's Encrypt)"
+for _ in $(seq 90); do
+  curl -fsS -m 5 -o /dev/null --resolve "$PUBLIC_DOMAIN:443:127.0.0.1" "https://$PUBLIC_DOMAIN/api/v1/info" && break
+  sleep 2
+done
+curl -fsS -m 5 -o /dev/null --resolve "$PUBLIC_DOMAIN:443:127.0.0.1" "https://$PUBLIC_DOMAIN/api/v1/info"
+
+say "done: https://$PUBLIC_DOMAIN is served from the Linode (Amsterdam)"
+tg "🟠 Failover: https://$PUBLIC_DOMAIN теперь работает с Linode (Амстердам). База повышена до основной за $(( $(date +%s) - t0 )) с. Вернуть: ./final/failback.sh"

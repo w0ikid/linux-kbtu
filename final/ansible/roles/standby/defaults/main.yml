@@ -1,0 +1,4 @@
+replica_data: /var/lib/standby/pgdata
+primary_host: "{{ groups['vikunja'][0] }}"
+primary_db_host: "{{ hostvars[primary_host]['ansible_host'] }}"
+primary_db_password: "{{ hostvars[primary_host]['vikunja_db_password'] }}"

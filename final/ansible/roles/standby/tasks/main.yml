@@ -1,12 +1,20 @@
-# Warm standby of Vikunja on the Linode. Every night it is rebuilt from the
-# newest offsite backup, which is also the proof that the backup restores.
-# Failover: users open the standby URL; with a real domain only DNS changes.
+# Hot standby of Vikunja on the Linode. Its PostgreSQL is a streaming replica
+# of the primary (through the tunnel, seconds behind). kbtu-failover promotes
+# it and moves the domain here; ../../failback.sh brings everything back.
+# The offsite backups are still restored every night, into a throwaway
+# database (restore check), which proves that they work.
 - name: Directories
   ansible.builtin.file:
     path: "{{ item }}"
     state: directory
     mode: "0750"
-  loop: [/opt/standby, /etc/standby]
+  loop: [/opt/standby, /etc/standby, /etc/kbtu, /var/lib/kbtu]
+
+- name: Directory for the failover site (Caddy runs as user caddy and must read it)
+  ansible.builtin.file:
+    path: /etc/caddy/failover
+    state: directory
+    mode: "0755"
 
 - name: Attachment directory, owned by the uid the Vikunja image runs as
   ansible.builtin.file:
@@ -16,18 +24,31 @@
     group: "1000"
     mode: "0750"
 
-- name: Vikunja settings
+- name: Replica data directory, owned by the postgres uid of the image (70)
+  ansible.builtin.file:
+    path: "{{ replica_data }}"
+    state: directory
+    owner: "70"
+    group: "70"
+    mode: "0700"
+
+- name: Is a failover active?
+  ansible.builtin.stat:
+    path: "{{ failover_flag }}"
+  register: failover
+
+- name: Vikunja settings (the database is a copy of the primary, so are its users)
   ansible.builtin.copy:
     dest: /etc/standby/app.env
     mode: "0600"
     content: |
-      VIKUNJA_SERVICE_PUBLICURL=https://{{ standby_host }}/
+      VIKUNJA_SERVICE_PUBLICURL=https://{{ public_domain }}/
       VIKUNJA_SERVICE_ENABLEREGISTRATION=false
       VIKUNJA_SERVICE_SECRET={{ standby_jwt_secret }}
       VIKUNJA_DATABASE_TYPE=postgres
       VIKUNJA_DATABASE_HOST=db
       VIKUNJA_DATABASE_USER=vikunja
-      VIKUNJA_DATABASE_PASSWORD={{ standby_db_password }}
+      VIKUNJA_DATABASE_PASSWORD={{ primary_db_password }}
       VIKUNJA_DATABASE_DATABASE=vikunja
   no_log: true
   register: app_env
@@ -39,21 +60,93 @@
     mode: "0640"
   register: compose
 
+- name: Pull images
+  ansible.builtin.command: docker compose -f /opt/standby/docker-compose.yml --profile failover pull --policy missing
+  register: pull
+  changed_when: "'Pulled' in pull.stderr"
+
+- name: Replica scripts (build, metrics, failover)
+  ansible.builtin.template:
+    src: "{{ item }}.j2"
+    dest: "/usr/local/sbin/{{ item }}"
+    mode: "0750"
+  loop: [kbtu-replica-init, kbtu-replica-metrics, kbtu-failover]
+
+- name: Settings of the failover script
+  ansible.builtin.copy:
+    dest: /etc/kbtu/failover.env
+    mode: "0600"
+    content: |
+      PUBLIC_DOMAIN={{ public_domain }}
+      DUCKDNS_NAME={{ duckdns_name }}
+      DUCKDNS_TOKEN={{ duckdns_token }}
+      LINODE_IP={{ linode_ip }}
+      PRIMARY_URL=https://{{ public_host }}/api/v1/info
+      TELEGRAM_BOT_TOKEN={{ telegram_bot_token }}
+      TELEGRAM_CHAT_ID={{ telegram_chat_id }}
+  no_log: true
+
+# ----------------------------------------------------------------- replica
+- name: Cluster id of the primary
+  ansible.builtin.command: >
+    docker exec vikunja-db psql -tA -U vikunja -d postgres
+    -c "select system_identifier from pg_control_system()"
+  delegate_to: "{{ groups['vikunja'][0] }}"
+  register: primary_id
+  changed_when: false
+  when: not failover.stat.exists
+
+- name: State of the replica (cluster id and recovery mode)
+  ansible.builtin.shell: |
+    [ -f {{ replica_data }}/PG_VERSION ] || { echo missing; exit 0; }
+    docker exec standby-db psql -tA -U vikunja -d postgres \
+      -c "select system_identifier || ' ' || pg_is_in_recovery() from pg_control_system()" 2>/dev/null || echo down
+  register: replica_state
+  changed_when: false
+  when: not failover.stat.exists
+
+# A new primary (after destroy.sh) or a promoted replica (after a failover)
+# no longer matches: copy the primary again.
+- name: Build the replica from the primary (pg_basebackup through the tunnel)
+  ansible.builtin.command: /usr/local/sbin/kbtu-replica-init
+  environment:
+    PGPASSWORD: "{{ replication_password }}"
+  when:
+    - not failover.stat.exists
+    - replica_state.stdout != primary_id.stdout ~ ' true'
+
+- name: No Vikunja on the read-only replica (it starts with a failover)
+  ansible.builtin.shell: |
+    [ -n "$(docker ps -aq -f name=^standby-vikunja$)" ] || exit 0
+    docker rm -f standby-vikunja >/dev/null && echo removed
+  register: rm_app
+  changed_when: "'removed' in rm_app.stdout"
+  when: not failover.stat.exists
+
 - name: Standby stack is running
   ansible.builtin.command: >
-    docker compose -f /opt/standby/docker-compose.yml up -d
+    docker compose -f /opt/standby/docker-compose.yml {{ '--profile failover' if failover.stat.exists else '' }} up -d
     {{ '--force-recreate' if compose.changed or app_env.changed else '' }}
   register: up
   changed_when: "'Started' in up.stderr or 'Recreated' in up.stderr"
 
-# ----------------------------------------------------------------- restore
-- name: Restore script
+- name: The replica follows the primary
+  ansible.builtin.command: docker exec standby-db psql -tA -U vikunja -d postgres -c "select status from pg_stat_wal_receiver"
+  register: receiver
+  changed_when: false
+  retries: 24
+  delay: 5
+  until: receiver.stdout == 'streaming'
+  when: not failover.stat.exists
+
+# ------------------------------------------------- restore check + metrics
+- name: Restore check script
   ansible.builtin.copy:
     src: sis6-standby-restore
     dest: /usr/local/bin/sis6-standby-restore
     mode: "0755"
 
-- name: Restore service and nightly timer (after the 03:00 backup)
+- name: Restore check and replica metrics units
   ansible.builtin.copy:
     dest: "/etc/systemd/system/{{ item.name }}"
     mode: "0644"
@@ -62,7 +155,7 @@
     - name: sis6-standby-restore.service
       content: |
         [Unit]
-        Description=Rebuild the standby Vikunja from the newest offsite backup
+        Description=Restore check: newest offsite backup into a throwaway database
         After=docker.service
 
         [Service]
@@ -71,11 +164,31 @@
     - name: sis6-standby-restore.timer
       content: |
         [Unit]
-        Description=Nightly standby restore (also verifies the backup)
+        Description=Nightly restore check of the offsite backup (after the 03:00 backup)
 
         [Timer]
         OnCalendar=*-*-* 04:00:00
         Persistent=true
+
+        [Install]
+        WantedBy=timers.target
+    - name: kbtu-replica-metrics.service
+      content: |
+        [Unit]
+        Description=Replica state for Prometheus
+        After=docker.service
+
+        [Service]
+        Type=oneshot
+        ExecStart=/usr/local/sbin/kbtu-replica-metrics
+    - name: kbtu-replica-metrics.timer
+      content: |
+        [Unit]
+        Description=Replica state every minute
+
+        [Timer]
+        OnBootSec=1min
+        OnUnitActiveSec=1min
 
         [Install]
         WantedBy=timers.target
@@ -88,11 +201,12 @@
     daemon_reload: true
   when: units.changed
 
-- name: Restore timer enabled
+- name: Timers enabled
   ansible.builtin.systemd:
-    name: sis6-standby-restore.timer
+    name: "{{ item }}"
     enabled: true
     state: started
+  loop: [sis6-standby-restore.timer, kbtu-replica-metrics.timer]
 
 # ------------------------------------------------------------------- Caddy
 - name: Caddy signing key
@@ -127,6 +241,12 @@
     src: /etc/caddy/monitor.htpasswd
   register: mon_hash
 
+- name: Placeholder for the failover site (kbtu-failover writes domain.caddy here)
+  ansible.builtin.copy:
+    dest: /etc/caddy/failover/00-readme.caddy
+    mode: "0644"
+    content: "# kbtu-failover puts the public domain here during a failover.\n"
+
 - name: Caddyfile (standby site + monitoring UI, Let's Encrypt)
   ansible.builtin.template:
     src: Caddyfile.j2
@@ -153,9 +273,10 @@
   retries: 24
   delay: 5
   until: api.status == 200
+  when: failover.stat.exists
 
-# First deploy: fill the standby at once instead of waiting for 04:00.
-- name: Restore the newest backup now if the standby was never restored
+# First deploy: check the backups at once instead of waiting for 04:00.
+- name: Restore check now if it never ran
   ansible.builtin.command: /usr/local/bin/sis6-standby-restore
   args:
     creates: /var/lib/node_exporter/textfile/standby_restore.prom

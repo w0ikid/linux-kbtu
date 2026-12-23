@@ -14,6 +14,14 @@
   delay: 5
   until: info.status == 200
 
+- name: "[edge] public domain answers with a valid certificate"
+  ansible.builtin.uri:
+    url: "https://{{ public_domain }}/api/v1/info"
+  register: dom
+  retries: 24
+  delay: 5
+  until: dom.status == 200
+
 - name: "[edge] web UI is served"
   ansible.builtin.uri:
     url: "https://{{ public_host }}/"
@@ -48,4 +56,4 @@
 
 - name: "[edge] summary"
   ansible.builtin.debug:
-    msg: "Vikunja {{ info.json.version }} at https://{{ public_host }}/ : login, create, read, delete OK"
+    msg: "Vikunja {{ info.json.version }} at https://{{ public_domain }}/ and https://{{ public_host }}/ : login, create, read, delete OK"

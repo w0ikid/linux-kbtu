@@ -5,7 +5,24 @@
 #   Oracle host  (Frankfurt) : edge Caddy, WireGuard client, node_exporter, watchdog
 #     └ sis6-app (LXD container)    : Vikunja + PostgreSQL, nightly dump + offsite copy
 #   Linode       (Amsterdam) : WireGuard server, offsite backups (restic, append-only),
-#                              warm standby Vikunja, Prometheus + Alertmanager -> Telegram
+#                              hot standby (streaming replica of PostgreSQL),
+#                              Prometheus + Alertmanager -> Telegram
+
+- name: Preflight, no failover in progress
+  hosts: standby
+  become: true
+  gather_facts: false
+  tags: [always]
+  tasks:
+    - name: Is a failover active?
+      ansible.builtin.stat:
+        path: "{{ failover_flag }}"
+      register: failover
+    - name: Stop if the Linode is the primary now
+      ansible.builtin.assert:
+        that: not failover.stat.exists
+        fail_msg: "A failover is active, the Linode holds the newest data. Run ./final/failback.sh first."
+        quiet: true
 
 - name: Linode base (same users, sudo, SSH and firewall rules as the app container)
   hosts: standby
@@ -34,6 +51,7 @@
   roles:
     - base          # SIS3: packages (apt, extra apt repo, static binary)
     - docker        # container runtime
+    - replication   # Final project: published PostgreSQL port open to the Linode only
     - filesystem    # SIS1: service account and directory layout
     - users         # SIS2: role groups and users
     - permissions   # SIS2: ACLs and sudoers
@@ -51,6 +69,11 @@
       retries: 24
       delay: 5
       until: api.status == 200
+
+    - name: Streaming replication, primary side (role, slot, access rule)
+      ansible.builtin.include_role:
+        name: replication
+        tasks_from: primary
 
     - name: List Vikunja users
       ansible.builtin.command: docker exec vikunja /app/vikunja/vikunja user list
@@ -74,7 +97,7 @@
   hosts: standby
   become: true
   roles:
-    - standby       # Vikunja rebuilt nightly from the offsite backup
+    - standby       # hot standby: streaming replica, failover script, nightly restore check
     - monitoring    # Prometheus, blackbox, Alertmanager -> Telegram
 
 - name: Watchdog of the monitoring (Oracle host)
@@ -93,7 +116,7 @@
       ansible.builtin.include_role:
         name: "{{ item }}"
         tasks_from: test
-      loop: [base, docker, filesystem, users, permissions, ssh, vikunja, caddy, firewall, network, backup]
+      loop: [base, docker, filesystem, users, permissions, ssh, vikunja, caddy, firewall, network, backup, replication]
 
 - name: Smoke tests over the private network
   hosts: vikunja
@@ -113,7 +136,9 @@
         host: "{{ ansible_host }}"
         port: "{{ item }}"
         state: stopped
-        timeout: 5
+        timeout: 10
+        # 5432 is published for the replica and dropped for everyone else: a timeout counts as closed.
+        connect_timeout: 2
       loop: [3456, 5432, 2019]
       delegate_to: localhost
 

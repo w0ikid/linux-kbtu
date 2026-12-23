@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# Managed by Ansible (final/ansible/roles/standby).
+# (Re)builds the hot standby: a full copy of the primary PostgreSQL through the
+# tunnel (pg_basebackup), then streaming replication keeps it seconds behind.
+set -euo pipefail
+DATA={{ replica_data }}
+COMPOSE=(docker compose -f /opt/standby/docker-compose.yml)
+if [[ -e {{ failover_flag }} ]]; then
+  echo "failover is active: this database is the primary now, refusing to overwrite it" >&2
+  exit 1
+fi
+: "${PGPASSWORD:?PGPASSWORD of the replicator role is needed}"
+
+"${COMPOSE[@]}" --profile failover down
+docker volume rm -f standby_pgdata >/dev/null 2>&1 || true   # from the backup-restore standby
+find "$DATA" -mindepth 1 -delete
+docker run --rm --network host -u 70:70 -e PGPASSWORD -v "$DATA":/var/lib/postgresql/data \
+  {{ postgres_image }} pg_basebackup -h {{ primary_db_host }} -U replicator \
+  -D /var/lib/postgresql/data -R -X stream -S {{ replication_slot }} -c fast
+"${COMPOSE[@]}" up -d
+echo "replica rebuilt from {{ primary_db_host }}"

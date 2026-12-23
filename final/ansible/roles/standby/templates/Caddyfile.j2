@@ -1,7 +1,14 @@
 # Managed by Ansible (final/ansible/roles/standby).
+# During a failover kbtu-failover adds the public domain in failover/.
+import /etc/caddy/failover/*.caddy
+
+# Vikunja runs here only during a failover; until then this page says so.
 {{ standby_host }} {
 	encode gzip
 	reverse_proxy 127.0.0.1:3456
+	handle_errors {
+		respond "Hot standby (Linode, Amsterdam): PostgreSQL streams from the primary on Oracle. Vikunja starts here only during a failover." 503
+	}
 }
 
 {{ monitor_host }} {

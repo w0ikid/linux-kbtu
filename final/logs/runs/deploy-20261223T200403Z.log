@@ -1,0 +1,1242 @@
+20:04:03 
+20:04:03 ==> Preflight
+20:04:03 host: vnic-name, Linux 6.8.0-1059-oracle aarch64, 2026-12-23 20:04:03 UTC
+20:04:03 OpenTofu v1.13.10
+20:04:03 ansible [core 2.17.14]
+20:04:03 Client version: 5.0.13
+20:04:03 -- state before the run (empty = from scratch)
+20:04:04 sis6 instances: sis6-app 
+20:04:04 sis6 networks:  1
+20:04:04 cached images:  1
+20:04:04 tofu resources: 9 (Oracle), 6 (Linode)
+20:04:04 tofu providers: cached
+20:04:04 collections:    cached
+20:04:04 <== Preflight: 1s
+20:04:04 
+20:04:04 ==> OpenTofu init (providers)
+20:04:04 
+20:04:04 Initializing the backend...
+20:04:04 
+20:04:04 Initializing provider plugins...
+20:04:04 - terraform.io/builtin/terraform is built in to OpenTofu
+20:04:04 - Reusing previous version of hashicorp/tls from the dependency lock file
+20:04:04 - Reusing previous version of hashicorp/local from the dependency lock file
+20:04:04 - Reusing previous version of terraform-lxd/lxd from the dependency lock file
+20:04:04 - Using previously-installed hashicorp/local v2.9.1
+20:04:04 - Using previously-installed terraform-lxd/lxd v3.1.1
+20:04:04 - Using previously-installed hashicorp/tls v4.4.2
+20:04:04 
+20:04:04 OpenTofu has been successfully initialized!
+20:04:04 
+20:04:04 You may now begin working with OpenTofu. Try running "tofu plan" to see
+20:04:04 any changes that are required for your infrastructure. All OpenTofu commands
+20:04:04 should now work.
+20:04:04 
+20:04:04 If you ever set or change modules or backend configuration for OpenTofu,
+20:04:04 rerun this command to reinitialize your working directory. If you forget, other
+20:04:04 commands will detect it and remind you to do so if necessary.
+20:04:04 
+20:04:04 Initializing the backend...
+20:04:04 
+20:04:04 Initializing provider plugins...
+20:04:04 - terraform.io/builtin/terraform is built in to OpenTofu
+20:04:04 - Reusing previous version of hashicorp/local from the dependency lock file
+20:04:04 - Reusing previous version of linode/linode from the dependency lock file
+20:04:04 - Reusing previous version of hashicorp/tls from the dependency lock file
+20:04:04 - Using previously-installed hashicorp/local v2.9.1
+20:04:04 - Using previously-installed hashicorp/tls v4.4.2
+20:04:04 - Using previously-installed linode/linode v3.14.1
+20:04:04 
+20:04:04 OpenTofu has been successfully initialized!
+20:04:04 
+20:04:04 You may now begin working with OpenTofu. Try running "tofu plan" to see
+20:04:04 any changes that are required for your infrastructure. All OpenTofu commands
+20:04:04 should now work.
+20:04:04 
+20:04:04 If you ever set or change modules or backend configuration for OpenTofu,
+20:04:04 rerun this command to reinitialize your working directory. If you forget, other
+20:04:04 commands will detect it and remind you to do so if necessary.
+20:04:04 <== OpenTofu init (providers): 0s
+20:04:04 
+20:04:04 ==> OpenTofu apply: Linode (Amsterdam)
+20:04:05 tls_private_key.ssh: Refreshing state... [id=f1f90f53fad11687818a561609b51d9c3e35afa0]
+20:04:05 local_sensitive_file.ssh_private_key: Refreshing state... [id=9d4891045584f88df9b787aa1303c197b11531d5]
+20:04:05 linode_instance.ops: Refreshing state... [id=114600026]
+20:04:06 terraform_data.wait_ready: Refreshing state... [id=884a8134-3145-22fa-5ce6-66a906039cc0]
+20:04:06 linode_firewall.ops: Refreshing state... [id=234388983]
+20:04:06 local_file.inventory: Refreshing state... [id=aee58508c1a1cee0a66b80ba2144c10df3eb749c]
+20:04:07 
+20:04:07 No changes. Your infrastructure matches the configuration.
+20:04:07 
+20:04:07 Apply complete! Resources: 0 added, 0 changed, 0 destroyed.
+20:04:07 
+20:04:07 Outputs:
+20:04:07 
+20:04:07 ip = "172.235.167.83"
+20:04:07 monitoring_url = "https://monitor.172.235.167.83.sslip.io/"
+20:04:07 ssh_example = "ssh -i /home/ubuntu/linux-kbtu/infra/linode/linode_ed25519 ubuntu@172.235.167.83"
+20:04:07 standby_url = "https://vikunja-standby.172.235.167.83.sslip.io/"
+20:04:07 <== OpenTofu apply: Linode (Amsterdam): 3s
+20:04:07 
+20:04:07 ==> OpenTofu apply: Oracle (LXD container)
+20:04:08 tls_private_key.ssh: Refreshing state... [id=4bbaa0630a0c469b458422119b6599981cfdfdbe]
+20:04:08 lxd_image.ubuntu: Refreshing state...
+20:04:08 lxd_network.bridge: Refreshing state... [name=sis6br0]
+20:04:08 lxd_storage_volume.backups: Refreshing state... [name=sis6-backups]
+20:04:08 local_sensitive_file.ssh_private_key: Refreshing state... [id=ffba86f7cf3b464800a73820a4c5df0f83917a79]
+20:04:08 terraform_data.host_firewall: Refreshing state... [id=475beac6-cdd5-5231-12ee-dd87be1f745c]
+20:04:08 lxd_profile.base: Refreshing state... [name=sis6-base]
+20:04:08 local_file.inventory: Refreshing state... [id=17b1aefb161838959425319dc8ecaf4ae10e22f8]
+20:04:08 lxd_instance.app: Refreshing state... [name=sis6-app]
+20:04:08 
+20:04:08 No changes. Your infrastructure matches the configuration.
+20:04:08 
+20:04:08 Apply complete! Resources: 0 added, 0 changed, 0 destroyed.
+20:04:08 
+20:04:08 Outputs:
+20:04:08 
+20:04:08 app_vm = {
+20:04:08   "sis6-app" = "10.66.6.10"
+20:04:08 }
+20:04:08 network = {
+20:04:08   "bridge" = "sis6br0"
+20:04:08   "cidr" = "10.66.6.0/24"
+20:04:08   "gateway" = "10.66.6.1"
+20:04:08 }
+20:04:08 ssh_example = "ssh -i /home/ubuntu/linux-kbtu/final/tofu/sis6_ed25519 ubuntu@10.66.6.10"
+20:04:08 url = "https://vikunja.130.61.33.223.sslip.io/"
+20:04:08 <== OpenTofu apply: Oracle (LXD container): 1s
+20:04:08 
+20:04:08 ==> Ansible collections
+20:04:08 Starting galaxy collection install process
+20:04:08 Nothing to do. All requested collections are already installed. If you want to reinstall them, consider using `--force`.
+20:04:09 <== Ansible collections: 1s
+20:04:09 
+20:04:09 ==> Ansible configuration (3 machines)
+20:04:09 
+20:04:09 PLAY [Preflight, no failover in progress] **************************************
+20:04:09 
+20:04:09 TASK [Is a failover active?] ***************************************************
+20:04:09 Wednesday 23 December 2026  20:04:09 +0000 (0:00:00.009)       0:00:00.009 **** 
+20:04:10 ok: [linode-ams]
+20:04:10 
+20:04:10 TASK [Stop if the Linode is the primary now] ***********************************
+20:04:10 Wednesday 23 December 2026  20:04:10 +0000 (0:00:00.838)       0:00:00.848 **** 
+20:04:10 ok: [linode-ams]
+20:04:10 
+20:04:10 PLAY [Linode base (same users, sudo, SSH and firewall rules as the app container)] ***
+20:04:10 
+20:04:10 TASK [Gathering Facts] *********************************************************
+20:04:10 Wednesday 23 December 2026  20:04:10 +0000 (0:00:00.033)       0:00:00.881 **** 
+20:04:11 ok: [linode-ams]
+20:04:11 
+20:04:11 TASK [docker : Add Docker signing key] *****************************************
+20:04:11 Wednesday 23 December 2026  20:04:11 +0000 (0:00:01.416)       0:00:02.298 **** 
+20:04:12 ok: [linode-ams]
+20:04:12 
+20:04:12 TASK [docker : Add Docker apt repo] ********************************************
+20:04:12 Wednesday 23 December 2026  20:04:12 +0000 (0:00:00.622)       0:00:02.920 **** 
+20:04:13 ok: [linode-ams]
+20:04:13 
+20:04:13 TASK [docker : Install Docker engine and compose plugin] ***********************
+20:04:13 Wednesday 23 December 2026  20:04:13 +0000 (0:00:00.548)       0:00:03.468 **** 
+20:04:14 ok: [linode-ams]
+20:04:14 
+20:04:14 TASK [docker : Docker is running and enabled] **********************************
+20:04:14 Wednesday 23 December 2026  20:04:14 +0000 (0:00:01.339)       0:00:04.808 **** 
+20:04:15 ok: [linode-ams]
+20:04:15 
+20:04:15 TASK [users : Role groups] *****************************************************
+20:04:15 Wednesday 23 December 2026  20:04:15 +0000 (0:00:00.704)       0:00:05.512 **** 
+20:04:16 ok: [linode-ams] => (item=sysadmin)
+20:04:16 ok: [linode-ams] => (item=deploy)
+20:04:16 ok: [linode-ams] => (item=audit)
+20:04:16 ok: [linode-ams] => (item=automation)
+20:04:16 ok: [linode-ams] => (item=backup)
+20:04:16 
+20:04:16 TASK [users : One user per role] ***********************************************
+20:04:16 Wednesday 23 December 2026  20:04:16 +0000 (0:00:01.269)       0:00:06.781 **** 
+20:04:18 ok: [linode-ams] => (item=sysadmin1)
+20:04:18 ok: [linode-ams] => (item=devops1)
+20:04:18 ok: [linode-ams] => (item=auditor1)
+20:04:18 ok: [linode-ams] => (item=automation_bot)
+20:04:18 ok: [linode-ams] => (item=backup_op)
+20:04:18 
+20:04:18 TASK [ssh : Authorized key for automation_bot] *********************************
+20:04:18 Wednesday 23 December 2026  20:04:18 +0000 (0:00:01.614)       0:00:08.396 **** 
+20:04:18 ok: [linode-ams]
+20:04:18 
+20:04:18 TASK [ssh : sshd hardening drop-in] ********************************************
+20:04:18 Wednesday 23 December 2026  20:04:18 +0000 (0:00:00.466)       0:00:08.863 **** 
+20:04:19 ok: [linode-ams]
+20:04:19 
+20:04:19 TASK [firewall : Allow SSH first to avoid lockout] *****************************
+20:04:19 Wednesday 23 December 2026  20:04:19 +0000 (0:00:00.702)       0:00:09.565 **** 
+20:04:19 ok: [linode-ams]
+20:04:19 
+20:04:20 TASK [firewall : Allow HTTP and HTTPS] *****************************************
+20:04:20 Wednesday 23 December 2026  20:04:19 +0000 (0:00:00.769)       0:00:10.335 **** 
+20:04:21 ok: [linode-ams] => (item=80)
+20:04:21 ok: [linode-ams] => (item=443)
+20:04:21 
+20:04:21 TASK [firewall : Default policies] *********************************************
+20:04:21 Wednesday 23 December 2026  20:04:21 +0000 (0:00:01.239)       0:00:11.574 **** 
+20:04:26 ok: [linode-ams] => (item={'direction': 'incoming', 'policy': 'deny'})
+20:04:26 ok: [linode-ams] => (item={'direction': 'outgoing', 'policy': 'allow'})
+20:04:26 
+20:04:26 TASK [firewall : Enable ufw] ***************************************************
+20:04:26 Wednesday 23 December 2026  20:04:26 +0000 (0:00:05.052)       0:00:16.626 **** 
+20:04:27 ok: [linode-ams]
+20:04:27 
+20:04:27 PLAY [WireGuard tunnel Oracle host <-> Linode] *********************************
+20:04:27 
+20:04:27 TASK [Gathering Facts] *********************************************************
+20:04:27 Wednesday 23 December 2026  20:04:27 +0000 (0:00:00.912)       0:00:17.539 **** 
+20:04:28 ok: [linode-ams]
+20:04:28 ok: [oracle-host]
+20:04:28 
+20:04:28 TASK [wireguard : WireGuard tools] *********************************************
+20:04:28 Wednesday 23 December 2026  20:04:28 +0000 (0:00:01.587)       0:00:19.126 **** 
+20:04:30 ok: [linode-ams]
+20:04:30 ok: [oracle-host]
+20:04:30 
+20:04:30 TASK [wireguard : Key directory] ***********************************************
+20:04:30 Wednesday 23 December 2026  20:04:30 +0000 (0:00:01.698)       0:00:20.825 **** 
+20:04:30 ok: [oracle-host]
+20:04:30 ok: [linode-ams]
+20:04:30 
+20:04:30 TASK [wireguard : Private key, generated on the host itself] *******************
+20:04:30 Wednesday 23 December 2026  20:04:30 +0000 (0:00:00.297)       0:00:21.122 **** 
+20:04:31 ok: [oracle-host]
+20:04:31 ok: [linode-ams]
+20:04:31 
+20:04:31 TASK [wireguard : Read public key] *********************************************
+20:04:31 Wednesday 23 December 2026  20:04:31 +0000 (0:00:00.336)       0:00:21.458 **** 
+20:04:31 ok: [oracle-host]
+20:04:31 ok: [linode-ams]
+20:04:31 
+20:04:31 TASK [wireguard : Publish public key to the other host] ************************
+20:04:31 Wednesday 23 December 2026  20:04:31 +0000 (0:00:00.347)       0:00:21.806 **** 
+20:04:31 ok: [oracle-host]
+20:04:31 ok: [linode-ams]
+20:04:31 
+20:04:31 TASK [wireguard : Tunnel config] ***********************************************
+20:04:31 Wednesday 23 December 2026  20:04:31 +0000 (0:00:00.066)       0:00:21.873 **** 
+20:04:32 ok: [oracle-host]
+20:04:32 ok: [linode-ams]
+20:04:32 
+20:04:32 TASK [wireguard : ufw rules on the Linode] *************************************
+20:04:32 Wednesday 23 December 2026  20:04:32 +0000 (0:00:00.649)       0:00:22.522 **** 
+20:04:33 skipping: [oracle-host]
+20:04:33 ok: [linode-ams] => (item={'port': 51820, 'proto': 'udp'})
+20:04:33 ok: [linode-ams] => (item={'port': '8000', 'proto': 'tcp', 'interface': 'wg0', 'from': '10.77.0.1'})
+20:04:33 
+20:04:33 TASK [wireguard : Tunnel enabled at boot and up] *******************************
+20:04:33 Wednesday 23 December 2026  20:04:33 +0000 (0:00:01.435)       0:00:23.957 **** 
+20:04:34 ok: [oracle-host]
+20:04:34 ok: [linode-ams]
+20:04:34 
+20:04:34 TASK [wireguard : Apply restart now] *******************************************
+20:04:34 Wednesday 23 December 2026  20:04:34 +0000 (0:00:00.441)       0:00:24.399 **** 
+20:04:34 
+20:04:34 TASK [wireguard : Apply restart now] *******************************************
+20:04:34 Wednesday 23 December 2026  20:04:34 +0000 (0:00:00.005)       0:00:24.404 **** 
+20:04:34 
+20:04:34 PLAY [Offsite backup server (Linode)] ******************************************
+20:04:34 
+20:04:34 TASK [Gathering Facts] *********************************************************
+20:04:34 Wednesday 23 December 2026  20:04:34 +0000 (0:00:00.026)       0:00:24.431 **** 
+20:04:35 ok: [linode-ams]
+20:04:35 
+20:04:35 TASK [offsite : Tools (htpasswd for the REST server, restic for restores)] *****
+20:04:35 Wednesday 23 December 2026  20:04:35 +0000 (0:00:01.098)       0:00:25.530 **** 
+20:04:36 ok: [linode-ams]
+20:04:36 
+20:04:36 TASK [offsite : Repository directory] ******************************************
+20:04:36 Wednesday 23 December 2026  20:04:36 +0000 (0:00:01.156)       0:00:26.686 **** 
+20:04:36 ok: [linode-ams]
+20:04:36 
+20:04:36 TASK [offsite : REST server login for the Oracle side (bcrypt)] ****************
+20:04:36 Wednesday 23 December 2026  20:04:36 +0000 (0:00:00.247)       0:00:26.933 **** 
+20:04:36 ok: [linode-ams]
+20:04:36 
+20:04:36 TASK [offsite : Compose directory] *********************************************
+20:04:36 Wednesday 23 December 2026  20:04:36 +0000 (0:00:00.248)       0:00:27.182 **** 
+20:04:37 ok: [linode-ams]
+20:04:37 
+20:04:37 TASK [offsite : Compose file] **************************************************
+20:04:37 Wednesday 23 December 2026  20:04:37 +0000 (0:00:00.250)       0:00:27.432 **** 
+20:04:37 ok: [linode-ams]
+20:04:37 
+20:04:37 TASK [offsite : REST server is running] ****************************************
+20:04:37 Wednesday 23 December 2026  20:04:37 +0000 (0:00:00.541)       0:00:27.974 **** 
+20:04:37 ok: [linode-ams]
+20:04:37 
+20:04:37 TASK [offsite : Repository password for restores on this host] *****************
+20:04:37 Wednesday 23 December 2026  20:04:37 +0000 (0:00:00.343)       0:00:28.318 **** 
+20:04:38 ok: [linode-ams]
+20:04:38 
+20:04:38 PLAY [Vikunja host (app container)] ********************************************
+20:04:38 
+20:04:38 TASK [Gathering Facts] *********************************************************
+20:04:38 Wednesday 23 December 2026  20:04:38 +0000 (0:00:00.556)       0:00:28.874 **** 
+20:04:40 ok: [sis6-app]
+20:04:40 
+20:04:40 TASK [base : Install packages from default apt repo] ***************************
+20:04:40 Wednesday 23 December 2026  20:04:40 +0000 (0:00:01.640)       0:00:30.514 **** 
+20:04:41 ok: [sis6-app]
+20:04:41 
+20:04:41 TASK [base : Keyrings directory] ***********************************************
+20:04:41 Wednesday 23 December 2026  20:04:41 +0000 (0:00:01.306)       0:00:31.821 **** 
+20:04:41 ok: [sis6-app]
+20:04:41 
+20:04:41 TASK [base : Add GitHub CLI signing key] ***************************************
+20:04:41 Wednesday 23 December 2026  20:04:41 +0000 (0:00:00.218)       0:00:32.039 **** 
+20:04:42 ok: [sis6-app]
+20:04:42 
+20:04:42 TASK [base : Add GitHub CLI apt repo] ******************************************
+20:04:42 Wednesday 23 December 2026  20:04:42 +0000 (0:00:00.325)       0:00:32.365 **** 
+20:04:42 ok: [sis6-app]
+20:04:42 
+20:04:42 TASK [base : Install gh from new repo] *****************************************
+20:04:42 Wednesday 23 December 2026  20:04:42 +0000 (0:00:00.351)       0:00:32.717 **** 
+20:04:43 ok: [sis6-app]
+20:04:43 
+20:04:43 TASK [base : Install yq as static binary (no package manager)] *****************
+20:04:43 Wednesday 23 December 2026  20:04:43 +0000 (0:00:01.312)       0:00:34.029 **** 
+20:04:44 ok: [sis6-app]
+20:04:44 
+20:04:44 TASK [docker : Add Docker signing key] *****************************************
+20:04:44 Wednesday 23 December 2026  20:04:44 +0000 (0:00:00.556)       0:00:34.586 **** 
+20:04:44 ok: [sis6-app]
+20:04:44 
+20:04:44 TASK [docker : Add Docker apt repo] ********************************************
+20:04:44 Wednesday 23 December 2026  20:04:44 +0000 (0:00:00.298)       0:00:34.884 **** 
+20:04:44 ok: [sis6-app]
+20:04:44 
+20:04:44 TASK [docker : Install Docker engine and compose plugin] ***********************
+20:04:44 Wednesday 23 December 2026  20:04:44 +0000 (0:00:00.358)       0:00:35.242 **** 
+20:04:46 ok: [sis6-app]
+20:04:46 
+20:04:46 TASK [docker : Docker is running and enabled] **********************************
+20:04:46 Wednesday 23 December 2026  20:04:46 +0000 (0:00:01.286)       0:00:36.528 **** 
+20:04:46 ok: [sis6-app]
+20:04:46 
+20:04:46 TASK [replication : Guard script for the published PostgreSQL port] ************
+20:04:46 Wednesday 23 December 2026  20:04:46 +0000 (0:00:00.378)       0:00:36.906 **** 
+20:04:47 ok: [sis6-app]
+20:04:47 
+20:04:47 TASK [replication : Guard unit, started together with Docker] ******************
+20:04:47 Wednesday 23 December 2026  20:04:47 +0000 (0:00:00.455)       0:00:37.362 **** 
+20:04:47 ok: [sis6-app]
+20:04:47 
+20:04:47 TASK [replication : Guard enabled and applied] *********************************
+20:04:47 Wednesday 23 December 2026  20:04:47 +0000 (0:00:00.444)       0:00:37.807 **** 
+20:04:47 ok: [sis6-app]
+20:04:47 
+20:04:47 TASK [filesystem : Service group] **********************************************
+20:04:47 Wednesday 23 December 2026  20:04:47 +0000 (0:00:00.388)       0:00:38.195 **** 
+20:04:48 ok: [sis6-app]
+20:04:48 
+20:04:48 TASK [filesystem : Service user without login shell] ***************************
+20:04:48 Wednesday 23 December 2026  20:04:48 +0000 (0:00:00.206)       0:00:38.402 **** 
+20:04:48 ok: [sis6-app]
+20:04:48 
+20:04:48 TASK [filesystem : Directory layout] *******************************************
+20:04:48 Wednesday 23 December 2026  20:04:48 +0000 (0:00:00.254)       0:00:38.656 **** 
+20:04:49 ok: [sis6-app] => (item={'path': '/opt/vikunja', 'owner': 'vikunja', 'group': 'vikunja', 'mode': '0775'})
+20:04:49 ok: [sis6-app] => (item={'path': '/etc/vikunja', 'owner': 'root', 'group': 'vikunja', 'mode': '0750'})
+20:04:49 ok: [sis6-app] => (item={'path': '/var/lib/vikunja', 'owner': 'vikunja', 'group': 'vikunja', 'mode': '0750'})
+20:04:49 ok: [sis6-app] => (item={'path': '/var/lib/vikunja/files', 'owner': 'vikunja', 'group': 'vikunja', 'mode': '0750'})
+20:04:49 ok: [sis6-app] => (item={'path': '/var/log/vikunja', 'owner': 'vikunja', 'group': 'adm', 'mode': '0750'})
+20:04:49 ok: [sis6-app] => (item={'path': '/var/backups/vikunja', 'owner': 'root', 'group': 'root', 'mode': '0770'})
+20:04:49 
+20:04:49 TASK [filesystem : Application env file] ***************************************
+20:04:49 Wednesday 23 December 2026  20:04:49 +0000 (0:00:01.135)       0:00:39.791 **** 
+20:04:49 ok: [sis6-app]
+20:04:49 
+20:04:49 TASK [filesystem : Application log file] ***************************************
+20:04:49 Wednesday 23 December 2026  20:04:49 +0000 (0:00:00.475)       0:00:40.267 **** 
+20:04:50 ok: [sis6-app]
+20:04:50 
+20:04:50 TASK [users : Role groups] *****************************************************
+20:04:50 Wednesday 23 December 2026  20:04:50 +0000 (0:00:00.218)       0:00:40.486 **** 
+20:04:51 ok: [sis6-app] => (item=sysadmin)
+20:04:51 ok: [sis6-app] => (item=deploy)
+20:04:51 ok: [sis6-app] => (item=audit)
+20:04:51 ok: [sis6-app] => (item=automation)
+20:04:51 ok: [sis6-app] => (item=backup)
+20:04:51 
+20:04:51 TASK [users : One user per role] ***********************************************
+20:04:51 Wednesday 23 December 2026  20:04:51 +0000 (0:00:00.928)       0:00:41.414 **** 
+20:04:52 ok: [sis6-app] => (item=sysadmin1)
+20:04:52 ok: [sis6-app] => (item=devops1)
+20:04:52 ok: [sis6-app] => (item=auditor1)
+20:04:52 ok: [sis6-app] => (item=automation_bot)
+20:04:52 ok: [sis6-app] => (item=backup_op)
+20:04:52 
+20:04:52 TASK [permissions : File ACLs for role groups] *********************************
+20:04:52 Wednesday 23 December 2026  20:04:52 +0000 (0:00:01.166)       0:00:42.581 **** 
+20:04:53 ok: [sis6-app] => (item=deploy rwX /opt/vikunja)
+20:04:53 ok: [sis6-app] => (item=deploy rwX /opt/vikunja (default))
+20:04:53 ok: [sis6-app] => (item=backup rwx /var/backups/vikunja)
+20:04:53 ok: [sis6-app] => (item=backup rwx /var/backups/vikunja (default))
+20:04:53 ok: [sis6-app] => (item=backup rx /var/lib/vikunja)
+20:04:53 ok: [sis6-app] => (item=backup rx /var/lib/vikunja/files)
+20:04:53 ok: [sis6-app] => (item=audit rx /var/log/vikunja)
+20:04:53 ok: [sis6-app] => (item=audit r /var/log/vikunja/app.log)
+20:04:53 
+20:04:53 TASK [permissions : Sudoers drop-ins, validated by visudo] *********************
+20:04:53 Wednesday 23 December 2026  20:04:53 +0000 (0:00:01.742)       0:00:44.324 **** 
+20:04:56 ok: [sis6-app] => (item=05-defaults)
+20:04:56 ok: [sis6-app] => (item=10-sysadmin)
+20:04:56 ok: [sis6-app] => (item=20-deploy)
+20:04:56 ok: [sis6-app] => (item=30-audit)
+20:04:56 ok: [sis6-app] => (item=40-automation)
+20:04:56 ok: [sis6-app] => (item=50-backup)
+20:04:56 
+20:04:56 TASK [ssh : Authorized key for automation_bot] *********************************
+20:04:56 Wednesday 23 December 2026  20:04:56 +0000 (0:00:02.510)       0:00:46.834 **** 
+20:04:56 ok: [sis6-app]
+20:04:56 
+20:04:56 TASK [ssh : sshd hardening drop-in] ********************************************
+20:04:56 Wednesday 23 December 2026  20:04:56 +0000 (0:00:00.291)       0:00:47.126 **** 
+20:04:57 ok: [sis6-app]
+20:04:57 
+20:04:57 TASK [vikunja : Service account ids] *******************************************
+20:04:57 Wednesday 23 December 2026  20:04:57 +0000 (0:00:00.470)       0:00:47.596 **** 
+20:04:57 ok: [sis6-app]
+20:04:57 
+20:04:57 TASK [vikunja : Service account may use docker] ********************************
+20:04:57 Wednesday 23 December 2026  20:04:57 +0000 (0:00:00.355)       0:00:47.952 **** 
+20:04:57 ok: [sis6-app]
+20:04:57 
+20:04:57 TASK [vikunja : Compose file] **************************************************
+20:04:57 Wednesday 23 December 2026  20:04:57 +0000 (0:00:00.280)       0:00:48.232 **** 
+20:04:58 ok: [sis6-app]
+20:04:58 
+20:04:58 TASK [vikunja : Pull images before the unit starts] ****************************
+20:04:58 Wednesday 23 December 2026  20:04:58 +0000 (0:00:00.455)       0:00:48.688 **** 
+20:04:58 ok: [sis6-app]
+20:04:58 
+20:04:58 TASK [vikunja : systemd unit] **************************************************
+20:04:58 Wednesday 23 December 2026  20:04:58 +0000 (0:00:00.354)       0:00:49.043 **** 
+20:04:59 ok: [sis6-app]
+20:04:59 
+20:04:59 TASK [vikunja : Apply pending restarts now] ************************************
+20:04:59 Wednesday 23 December 2026  20:04:59 +0000 (0:00:00.442)       0:00:49.485 **** 
+20:04:59 
+20:04:59 TASK [vikunja : Unit enabled at boot and started] ******************************
+20:04:59 Wednesday 23 December 2026  20:04:59 +0000 (0:00:00.005)       0:00:49.491 **** 
+20:04:59 ok: [sis6-app]
+20:04:59 
+20:04:59 TASK [vikunja : Containers are running] ****************************************
+20:04:59 Wednesday 23 December 2026  20:04:59 +0000 (0:00:00.356)       0:00:49.847 **** 
+20:04:59 ok: [sis6-app]
+20:04:59 
+20:04:59 TASK [caddy : Add Caddy signing key] *******************************************
+20:04:59 Wednesday 23 December 2026  20:04:59 +0000 (0:00:00.403)       0:00:50.250 **** 
+20:05:00 ok: [sis6-app]
+20:05:00 
+20:05:00 TASK [caddy : Add Caddy apt repo] **********************************************
+20:05:00 Wednesday 23 December 2026  20:05:00 +0000 (0:00:00.234)       0:00:50.485 **** 
+20:05:00 ok: [sis6-app]
+20:05:00 
+20:05:00 TASK [caddy : Install Caddy] ***************************************************
+20:05:00 Wednesday 23 December 2026  20:05:00 +0000 (0:00:00.364)       0:00:50.850 **** 
+20:05:01 ok: [sis6-app]
+20:05:01 
+20:05:01 TASK [caddy : Caddyfile] *******************************************************
+20:05:01 Wednesday 23 December 2026  20:05:01 +0000 (0:00:01.290)       0:00:52.140 **** 
+20:05:02 ok: [sis6-app]
+20:05:02 
+20:05:02 TASK [caddy : Caddy enabled and started] ***************************************
+20:05:02 Wednesday 23 December 2026  20:05:02 +0000 (0:00:00.451)       0:00:52.592 **** 
+20:05:02 ok: [sis6-app]
+20:05:02 
+20:05:02 TASK [caddy : Apply pending reloads now] ***************************************
+20:05:02 Wednesday 23 December 2026  20:05:02 +0000 (0:00:00.347)       0:00:52.940 **** 
+20:05:02 
+20:05:02 TASK [firewall : Allow SSH first to avoid lockout] *****************************
+20:05:02 Wednesday 23 December 2026  20:05:02 +0000 (0:00:00.010)       0:00:52.951 **** 
+20:05:03 ok: [sis6-app]
+20:05:03 
+20:05:03 TASK [firewall : Allow HTTP and HTTPS] *****************************************
+20:05:03 Wednesday 23 December 2026  20:05:03 +0000 (0:00:00.534)       0:00:53.486 **** 
+20:05:04 ok: [sis6-app] => (item=80)
+20:05:04 ok: [sis6-app] => (item=443)
+20:05:04 
+20:05:04 TASK [firewall : Default policies] *********************************************
+20:05:04 Wednesday 23 December 2026  20:05:04 +0000 (0:00:01.008)       0:00:54.494 **** 
+20:05:06 ok: [sis6-app] => (item={'direction': 'incoming', 'policy': 'deny'})
+20:05:06 ok: [sis6-app] => (item={'direction': 'outgoing', 'policy': 'allow'})
+20:05:06 
+20:05:06 TASK [firewall : Enable ufw] ***************************************************
+20:05:06 Wednesday 23 December 2026  20:05:06 +0000 (0:00:02.621)       0:00:57.116 **** 
+20:05:07 ok: [sis6-app]
+20:05:07 
+20:05:07 TASK [network : Collect network map] *******************************************
+20:05:07 Wednesday 23 December 2026  20:05:07 +0000 (0:00:00.636)       0:00:57.752 **** 
+20:05:07 ok: [sis6-app]
+20:05:07 
+20:05:07 TASK [network : Save network map on host] **************************************
+20:05:07 Wednesday 23 December 2026  20:05:07 +0000 (0:00:00.229)       0:00:57.982 **** 
+20:05:08 ok: [sis6-app]
+20:05:08 
+20:05:08 TASK [network : Show network map] **********************************************
+20:05:08 Wednesday 23 December 2026  20:05:08 +0000 (0:00:00.480)       0:00:58.463 **** 
+20:05:08 ok: [sis6-app] => 
+20:05:08     netmap.stdout_lines:
+20:05:08     - == interfaces ==
+20:05:08     - 'lo               UNKNOWN        127.0.0.1/8 ::1/128 '
+20:05:08     - 'docker0          DOWN           172.17.0.1/16 '
+20:05:08     - 'br-a42d7c13d9e1  UP             172.18.0.1/16 fe80::4030:ccff:fe19:4e9e/64 '
+20:05:08     - 'vethdf72d42@if2  UP             fe80::78bd:ebff:fe4a:93a4/64 '
+20:05:08     - 'veth11bfbb4@if2  UP             fe80::c8c5:70ff:fe53:9546/64 '
+20:05:08     - 'eth0@if495       UP             10.66.6.10/24 metric 100 fe80::216:3eff:fea6:2058/64 '
+20:05:08     - == routes ==
+20:05:08     - 'default via 10.66.6.1 dev eth0 proto dhcp src 10.66.6.10 metric 100 '
+20:05:08     - '10.66.6.0/24 dev eth0 proto kernel scope link src 10.66.6.10 metric 100 '
+20:05:08     - '10.66.6.1 dev eth0 proto dhcp scope link src 10.66.6.10 metric 100 '
+20:05:08     - '172.17.0.0/16 dev docker0 proto kernel scope link src 172.17.0.1 linkdown '
+20:05:08     - '172.18.0.0/16 dev br-a42d7c13d9e1 proto kernel scope link src 172.18.0.1 '
+20:05:08     - == listening ports ==
+20:05:08     - 'tcp   LISTEN 0      128            0.0.0.0:22        0.0.0.0:*    users:(("sshd",pid=390,fd=3))            '
+20:05:08     - 'tcp   LISTEN 0      4096         127.0.0.1:3456      0.0.0.0:*    users:(("docker-proxy",pid=44084,fd=8))  '
+20:05:08     - 'tcp   LISTEN 0      4096        10.66.6.10:5432      0.0.0.0:*    users:(("docker-proxy",pid=43959,fd=8))  '
+20:05:08     - 'tcp   LISTEN 0      4096         127.0.0.1:2019      0.0.0.0:*    users:(("caddy",pid=5450,fd=9))          '
+20:05:08     - tcp   LISTEN 0      4096     127.0.0.53%lo:53        0.0.0.0:*    users:(("systemd-resolve",pid=295,fd=14))
+20:05:08     - 'tcp   LISTEN 0      128               [::]:22           [::]:*    users:(("sshd",pid=390,fd=4))            '
+20:05:08     - 'tcp   LISTEN 0      4096                 *:80              *:*    users:(("caddy",pid=5450,fd=11))         '
+20:05:08     - 'tcp   LISTEN 0      4096                 *:443             *:*    users:(("caddy",pid=5450,fd=4))          '
+20:05:08 
+20:05:08 TASK [backup : Backup script] **************************************************
+20:05:08 Wednesday 23 December 2026  20:05:08 +0000 (0:00:00.043)       0:00:58.506 **** 
+20:05:08 ok: [sis6-app]
+20:05:08 
+20:05:08 TASK [backup : restic for the offsite copy] ************************************
+20:05:08 Wednesday 23 December 2026  20:05:08 +0000 (0:00:00.457)       0:00:58.963 **** 
+20:05:09 ok: [sis6-app]
+20:05:09 
+20:05:09 TASK [backup : Settings directory of the backup role (the backup group only)] ***
+20:05:09 Wednesday 23 December 2026  20:05:09 +0000 (0:00:01.361)       0:01:00.325 **** 
+20:05:10 ok: [sis6-app]
+20:05:10 
+20:05:10 TASK [backup : Offsite repository settings (readable by the backup group only)] ***
+20:05:10 Wednesday 23 December 2026  20:05:10 +0000 (0:00:00.215)       0:01:00.541 **** 
+20:05:10 ok: [sis6-app]
+20:05:10 
+20:05:10 TASK [backup : Backup service (runs as backup_op)] *****************************
+20:05:10 Wednesday 23 December 2026  20:05:10 +0000 (0:00:00.457)       0:01:00.999 **** 
+20:05:11 ok: [sis6-app]
+20:05:11 
+20:05:11 TASK [backup : Daily backup timer] *********************************************
+20:05:11 Wednesday 23 December 2026  20:05:11 +0000 (0:00:00.442)       0:01:01.441 **** 
+20:05:11 ok: [sis6-app]
+20:05:11 
+20:05:11 TASK [backup : Reload systemd after unit changes] ******************************
+20:05:11 Wednesday 23 December 2026  20:05:11 +0000 (0:00:00.446)       0:01:01.887 **** 
+20:05:11 skipping: [sis6-app]
+20:05:11 
+20:05:11 TASK [backup : Timer enabled and started] **************************************
+20:05:11 Wednesday 23 December 2026  20:05:11 +0000 (0:00:00.029)       0:01:01.917 **** 
+20:05:11 ok: [sis6-app]
+20:05:11 
+20:05:11 TASK [Wait for the Vikunja API before creating users] **************************
+20:05:11 Wednesday 23 December 2026  20:05:11 +0000 (0:00:00.370)       0:01:02.287 **** 
+20:05:12 ok: [sis6-app]
+20:05:12 
+20:05:12 TASK [Streaming replication, primary side (role, slot, access rule)] ***********
+20:05:12 Wednesday 23 December 2026  20:05:12 +0000 (0:00:00.473)       0:01:02.761 **** 
+20:05:12 included: replication for sis6-app
+20:05:12 
+20:05:12 TASK [replication : Replication role, slot and WAL limit] **********************
+20:05:12 Wednesday 23 December 2026  20:05:12 +0000 (0:00:00.039)       0:01:02.801 **** 
+20:05:13 ok: [sis6-app]
+20:05:13 
+20:05:13 TASK [List Vikunja users] ******************************************************
+20:05:13 Wednesday 23 December 2026  20:05:13 +0000 (0:00:00.570)       0:01:03.371 **** 
+20:05:13 ok: [sis6-app]
+20:05:13 
+20:05:13 TASK [Demo user for the defense (registration is disabled)] ********************
+20:05:13 Wednesday 23 December 2026  20:05:13 +0000 (0:00:00.408)       0:01:03.779 **** 
+20:05:13 skipping: [sis6-app]
+20:05:13 
+20:05:13 PLAY [Edge proxy (Oracle host)] ************************************************
+20:05:13 
+20:05:13 TASK [Gathering Facts] *********************************************************
+20:05:13 Wednesday 23 December 2026  20:05:13 +0000 (0:00:00.048)       0:01:03.828 **** 
+20:05:15 ok: [oracle-host]
+20:05:15 
+20:05:15 TASK [edge : Read internal root CA of the app container Caddy] *****************
+20:05:15 Wednesday 23 December 2026  20:05:15 +0000 (0:00:01.588)       0:01:05.416 **** 
+20:05:15 ok: [oracle-host -> sis6-app(10.66.6.10)]
+20:05:15 
+20:05:15 TASK [edge : Trust the app container CA on the edge] ***************************
+20:05:15 Wednesday 23 December 2026  20:05:15 +0000 (0:00:00.220)       0:01:05.637 **** 
+20:05:15 ok: [oracle-host]
+20:05:15 
+20:05:15 TASK [edge : Site block in the host Caddyfile] *********************************
+20:05:15 Wednesday 23 December 2026  20:05:15 +0000 (0:00:00.410)       0:01:06.047 **** 
+20:05:16 ok: [oracle-host]
+20:05:16 
+20:05:16 TASK [edge : Public domain points to the Oracle host (DuckDNS)] ****************
+20:05:16 Wednesday 23 December 2026  20:05:16 +0000 (0:00:00.329)       0:01:06.377 **** 
+20:05:16 ok: [oracle-host]
+20:05:16 
+20:05:16 TASK [edge : Remove trusted CA on teardown] ************************************
+20:05:16 Wednesday 23 December 2026  20:05:16 +0000 (0:00:00.707)       0:01:07.084 **** 
+20:05:16 skipping: [oracle-host]
+20:05:16 
+20:05:16 TASK [edge : Apply reload now] *************************************************
+20:05:16 Wednesday 23 December 2026  20:05:16 +0000 (0:00:00.034)       0:01:07.119 **** 
+20:05:16 
+20:05:16 PLAY [Warm standby and monitoring (Linode)] ************************************
+20:05:16 
+20:05:16 TASK [Gathering Facts] *********************************************************
+20:05:16 Wednesday 23 December 2026  20:05:16 +0000 (0:00:00.029)       0:01:07.149 **** 
+20:05:17 ok: [linode-ams]
+20:05:17 
+20:05:17 TASK [standby : Directories] ***************************************************
+20:05:17 Wednesday 23 December 2026  20:05:17 +0000 (0:00:01.065)       0:01:08.214 **** 
+20:05:18 ok: [linode-ams] => (item=/opt/standby)
+20:05:18 ok: [linode-ams] => (item=/etc/standby)
+20:05:18 ok: [linode-ams] => (item=/etc/kbtu)
+20:05:18 ok: [linode-ams] => (item=/var/lib/kbtu)
+20:05:18 ok: [linode-ams] => (item=/etc/caddy/failover)
+20:05:18 
+20:05:18 TASK [standby : Attachment directory, owned by the uid the Vikunja image runs as] ***
+20:05:18 Wednesday 23 December 2026  20:05:18 +0000 (0:00:01.071)       0:01:09.285 **** 
+20:05:19 ok: [linode-ams]
+20:05:19 
+20:05:19 TASK [standby : Replica data directory, owned by the postgres uid of the image (70)] ***
+20:05:19 Wednesday 23 December 2026  20:05:19 +0000 (0:00:00.243)       0:01:09.529 **** 
+20:05:19 ok: [linode-ams]
+20:05:19 
+20:05:19 TASK [standby : Is a failover active?] *****************************************
+20:05:19 Wednesday 23 December 2026  20:05:19 +0000 (0:00:00.244)       0:01:09.774 **** 
+20:05:19 ok: [linode-ams]
+20:05:19 
+20:05:19 TASK [standby : Vikunja settings (the database is a copy of the primary, so are its users)] ***
+20:05:19 Wednesday 23 December 2026  20:05:19 +0000 (0:00:00.244)       0:01:10.018 **** 
+20:05:20 ok: [linode-ams]
+20:05:20 
+20:05:20 TASK [standby : Compose file] **************************************************
+20:05:20 Wednesday 23 December 2026  20:05:20 +0000 (0:00:00.604)       0:01:10.623 **** 
+20:05:21 changed: [linode-ams]
+20:05:21 
+20:05:21 TASK [standby : Pull images] ***************************************************
+20:05:21 Wednesday 23 December 2026  20:05:21 +0000 (0:00:00.782)       0:01:11.405 **** 
+20:05:21 ok: [linode-ams]
+20:05:21 
+20:05:21 TASK [standby : Replica scripts (build, metrics, failover)] ********************
+20:05:21 Wednesday 23 December 2026  20:05:21 +0000 (0:00:00.388)       0:01:11.794 **** 
+20:05:23 changed: [linode-ams] => (item=kbtu-replica-init)
+20:05:23 ok: [linode-ams] => (item=kbtu-replica-metrics)
+20:05:23 changed: [linode-ams] => (item=kbtu-failover)
+20:05:23 
+20:05:23 TASK [standby : Settings of the failover script] *******************************
+20:05:23 Wednesday 23 December 2026  20:05:23 +0000 (0:00:01.899)       0:01:13.693 **** 
+20:05:23 ok: [linode-ams]
+20:05:23 
+20:05:23 TASK [standby : Cluster id of the primary] *************************************
+20:05:23 Wednesday 23 December 2026  20:05:23 +0000 (0:00:00.610)       0:01:14.304 **** 
+20:05:24 ok: [linode-ams -> sis6-app(10.66.6.10)]
+20:05:24 
+20:05:24 TASK [standby : State of the replica (cluster id and recovery mode)] ***********
+20:05:24 Wednesday 23 December 2026  20:05:24 +0000 (0:00:00.295)       0:01:14.599 **** 
+20:05:24 ok: [linode-ams]
+20:05:24 
+20:05:24 TASK [standby : Build the replica from the primary (pg_basebackup through the tunnel)] ***
+20:05:24 Wednesday 23 December 2026  20:05:24 +0000 (0:00:00.377)       0:01:14.976 **** 
+20:05:32 changed: [linode-ams]
+20:05:32 
+20:05:32 TASK [standby : No Vikunja on the read-only replica (it starts with a failover)] ***
+20:05:32 Wednesday 23 December 2026  20:05:32 +0000 (0:00:07.697)       0:01:22.674 **** 
+20:05:32 ok: [linode-ams]
+20:05:32 
+20:05:32 TASK [standby : Standby stack is running] **************************************
+20:05:32 Wednesday 23 December 2026  20:05:32 +0000 (0:00:00.282)       0:01:22.957 **** 
+20:05:33 changed: [linode-ams]
+20:05:33 
+20:05:33 TASK [standby : The replica follows the primary] *******************************
+20:05:33 Wednesday 23 December 2026  20:05:33 +0000 (0:00:00.865)       0:01:23.822 **** 
+20:05:33 ok: [linode-ams]
+20:05:33 
+20:05:33 TASK [standby : Restore check script] ******************************************
+20:05:33 Wednesday 23 December 2026  20:05:33 +0000 (0:00:00.393)       0:01:24.216 **** 
+20:05:34 ok: [linode-ams]
+20:05:34 
+20:05:34 TASK [standby : Restore check and replica metrics units] ***********************
+20:05:34 Wednesday 23 December 2026  20:05:34 +0000 (0:00:00.575)       0:01:24.792 **** 
+20:05:36 ok: [linode-ams] => (item=sis6-standby-restore.service)
+20:05:36 ok: [linode-ams] => (item=sis6-standby-restore.timer)
+20:05:36 ok: [linode-ams] => (item=kbtu-replica-metrics.service)
+20:05:36 ok: [linode-ams] => (item=kbtu-replica-metrics.timer)
+20:05:36 
+20:05:36 TASK [standby : Reload systemd after unit changes] *****************************
+20:05:36 Wednesday 23 December 2026  20:05:36 +0000 (0:00:02.347)       0:01:27.139 **** 
+20:05:36 skipping: [linode-ams]
+20:05:36 
+20:05:36 TASK [standby : Timers enabled] ************************************************
+20:05:36 Wednesday 23 December 2026  20:05:36 +0000 (0:00:00.028)       0:01:27.167 **** 
+20:05:37 ok: [linode-ams] => (item=sis6-standby-restore.timer)
+20:05:37 ok: [linode-ams] => (item=kbtu-replica-metrics.timer)
+20:05:37 
+20:05:37 TASK [standby : Caddy signing key] *********************************************
+20:05:37 Wednesday 23 December 2026  20:05:37 +0000 (0:00:00.798)       0:01:27.965 **** 
+20:05:37 ok: [linode-ams]
+20:05:37 
+20:05:37 TASK [standby : Caddy apt repo] ************************************************
+20:05:37 Wednesday 23 December 2026  20:05:37 +0000 (0:00:00.246)       0:01:28.212 **** 
+20:05:38 ok: [linode-ams]
+20:05:38 
+20:05:38 TASK [standby : Install Caddy] *************************************************
+20:05:38 Wednesday 23 December 2026  20:05:38 +0000 (0:00:00.417)       0:01:28.629 **** 
+20:05:39 ok: [linode-ams]
+20:05:39 
+20:05:39 TASK [standby : Login for the monitoring UI (bcrypt, made once)] ***************
+20:05:39 Wednesday 23 December 2026  20:05:39 +0000 (0:00:01.245)       0:01:29.875 **** 
+20:05:39 ok: [linode-ams]
+20:05:39 
+20:05:39 TASK [standby : Read the monitoring password hash] *****************************
+20:05:39 Wednesday 23 December 2026  20:05:39 +0000 (0:00:00.262)       0:01:30.138 **** 
+20:05:40 ok: [linode-ams]
+20:05:40 
+20:05:40 TASK [standby : Placeholder for the failover site (kbtu-failover writes domain.caddy here)] ***
+20:05:40 Wednesday 23 December 2026  20:05:40 +0000 (0:00:00.250)       0:01:30.388 **** 
+20:05:40 ok: [linode-ams]
+20:05:40 
+20:05:40 TASK [standby : Caddyfile (standby site + monitoring UI, Let's Encrypt)] *******
+20:05:40 Wednesday 23 December 2026  20:05:40 +0000 (0:00:00.587)       0:01:30.975 **** 
+20:05:41 changed: [linode-ams]
+20:05:41 
+20:05:41 TASK [standby : Caddy enabled and started] *************************************
+20:05:41 Wednesday 23 December 2026  20:05:41 +0000 (0:00:00.833)       0:01:31.809 **** 
+20:05:41 ok: [linode-ams]
+20:05:41 
+20:05:41 TASK [standby : Apply reload now] **********************************************
+20:05:41 Wednesday 23 December 2026  20:05:41 +0000 (0:00:00.407)       0:01:32.217 **** 
+20:05:41 
+20:05:41 RUNNING HANDLER [standby : Reload caddy] ***************************************
+20:05:41 Wednesday 23 December 2026  20:05:41 +0000 (0:00:00.005)       0:01:32.222 **** 
+20:05:42 changed: [linode-ams]
+20:05:42 
+20:05:42 TASK [standby : Wait for the standby API] **************************************
+20:05:42 Wednesday 23 December 2026  20:05:42 +0000 (0:00:00.473)       0:01:32.695 **** 
+20:05:42 skipping: [linode-ams]
+20:05:42 
+20:05:42 TASK [standby : Restore check now if it never ran] *****************************
+20:05:42 Wednesday 23 December 2026  20:05:42 +0000 (0:00:00.030)       0:01:32.726 **** 
+20:05:42 ok: [linode-ams]
+20:05:42 
+20:05:42 TASK [monitoring : Telegram settings are present] ******************************
+20:05:42 Wednesday 23 December 2026  20:05:42 +0000 (0:00:00.254)       0:01:32.981 **** 
+20:05:42 ok: [linode-ams]
+20:05:42 
+20:05:42 TASK [monitoring : Directories] ************************************************
+20:05:42 Wednesday 23 December 2026  20:05:42 +0000 (0:00:00.048)       0:01:33.029 **** 
+20:05:43 ok: [linode-ams] => (item=/opt/monitoring)
+20:05:43 ok: [linode-ams] => (item=/opt/monitoring/prometheus)
+20:05:43 ok: [linode-ams] => (item=/opt/monitoring/alertmanager)
+20:05:43 ok: [linode-ams] => (item=/opt/monitoring/blackbox)
+20:05:43 ok: [linode-ams] => (item=/var/lib/node_exporter/textfile)
+20:05:43 
+20:05:43 TASK [monitoring : Prometheus, alert rules, blackbox] **************************
+20:05:43 Wednesday 23 December 2026  20:05:43 +0000 (0:00:01.210)       0:01:34.240 **** 
+20:05:46 changed: [linode-ams] => (item={'src': 'prometheus.yml.j2', 'dest': 'prometheus/prometheus.yml'})
+20:05:46 changed: [linode-ams] => (item={'src': 'alerts.yml.j2', 'dest': 'prometheus/alerts.yml'})
+20:05:46 ok: [linode-ams] => (item={'src': 'blackbox.yml.j2', 'dest': 'blackbox/blackbox.yml'})
+20:05:46 ok: [linode-ams] => (item={'src': 'docker-compose.yml.j2', 'dest': 'docker-compose.yml'})
+20:05:46 
+20:05:46 TASK [monitoring : Alertmanager config (Telegram)] *****************************
+20:05:46 Wednesday 23 December 2026  20:05:46 +0000 (0:00:02.487)       0:01:36.727 **** 
+20:05:46 ok: [linode-ams]
+20:05:46 
+20:05:47 TASK [monitoring : Telegram message template] **********************************
+20:05:47 Wednesday 23 December 2026  20:05:46 +0000 (0:00:00.608)       0:01:37.336 **** 
+20:05:47 ok: [linode-ams]
+20:05:47 
+20:05:47 TASK [monitoring : Monitoring stack is running] ********************************
+20:05:47 Wednesday 23 December 2026  20:05:47 +0000 (0:00:00.562)       0:01:37.898 **** 
+20:05:48 changed: [linode-ams]
+20:05:48 
+20:05:48 TASK [monitoring : Offsite freshness metric script] ****************************
+20:05:48 Wednesday 23 December 2026  20:05:48 +0000 (0:00:01.192)       0:01:39.091 **** 
+20:05:49 ok: [linode-ams]
+20:05:49 
+20:05:49 TASK [monitoring : Offsite metric service and timer (every 5 minutes)] *********
+20:05:49 Wednesday 23 December 2026  20:05:49 +0000 (0:00:00.549)       0:01:39.641 **** 
+20:05:50 ok: [linode-ams] => (item=sis6-offsite-metrics.service)
+20:05:50 ok: [linode-ams] => (item=sis6-offsite-metrics.timer)
+20:05:50 
+20:05:50 TASK [monitoring : Reload systemd after unit changes] **************************
+20:05:50 Wednesday 23 December 2026  20:05:50 +0000 (0:00:01.084)       0:01:40.726 **** 
+20:05:50 skipping: [linode-ams]
+20:05:50 
+20:05:50 TASK [monitoring : Offsite metric timer enabled] *******************************
+20:05:50 Wednesday 23 December 2026  20:05:50 +0000 (0:00:00.028)       0:01:40.754 **** 
+20:05:50 ok: [linode-ams]
+20:05:50 
+20:05:50 TASK [monitoring : Prometheus is ready] ****************************************
+20:05:50 Wednesday 23 December 2026  20:05:50 +0000 (0:00:00.418)       0:01:41.173 **** 
+20:05:51 ok: [linode-ams]
+20:05:51 
+20:05:51 PLAY [Watchdog of the monitoring (Oracle host)] ********************************
+20:05:51 
+20:05:51 TASK [Gathering Facts] *********************************************************
+20:05:51 Wednesday 23 December 2026  20:05:51 +0000 (0:00:00.439)       0:01:41.613 **** 
+20:05:52 ok: [oracle-host]
+20:05:52 
+20:05:52 TASK [watchdog : node_exporter] ************************************************
+20:05:52 Wednesday 23 December 2026  20:05:52 +0000 (0:00:01.513)       0:01:43.127 **** 
+20:05:54 ok: [oracle-host]
+20:05:54 
+20:05:54 TASK [watchdog : node_exporter listens on the WireGuard address only] **********
+20:05:54 Wednesday 23 December 2026  20:05:54 +0000 (0:00:01.701)       0:01:44.828 **** 
+20:05:54 ok: [oracle-host]
+20:05:54 
+20:05:54 TASK [watchdog : Drop-in directory] ********************************************
+20:05:54 Wednesday 23 December 2026  20:05:54 +0000 (0:00:00.409)       0:01:45.238 **** 
+20:05:55 ok: [oracle-host]
+20:05:55 
+20:05:55 TASK [watchdog : node_exporter starts after the tunnel and retries] ************
+20:05:55 Wednesday 23 December 2026  20:05:55 +0000 (0:00:00.222)       0:01:45.460 **** 
+20:05:55 ok: [oracle-host]
+20:05:55 
+20:05:55 TASK [watchdog : Telegram settings for the watchdog (root only)] ***************
+20:05:55 Wednesday 23 December 2026  20:05:55 +0000 (0:00:00.406)       0:01:45.867 **** 
+20:05:55 ok: [oracle-host]
+20:05:55 
+20:05:55 TASK [watchdog : Watchdog script] **********************************************
+20:05:55 Wednesday 23 December 2026  20:05:55 +0000 (0:00:00.417)       0:01:46.284 **** 
+20:05:56 ok: [oracle-host]
+20:05:56 
+20:05:56 TASK [watchdog : Watchdog service and timer (every 2 minutes)] *****************
+20:05:56 Wednesday 23 December 2026  20:05:56 +0000 (0:00:00.394)       0:01:46.679 **** 
+20:05:57 ok: [oracle-host] => (item=sis6-watchdog.service)
+20:05:57 ok: [oracle-host] => (item=sis6-watchdog.timer)
+20:05:57 
+20:05:57 TASK [watchdog : Reload systemd] ***********************************************
+20:05:57 Wednesday 23 December 2026  20:05:57 +0000 (0:00:00.758)       0:01:47.437 **** 
+20:05:57 skipping: [oracle-host]
+20:05:57 
+20:05:57 TASK [watchdog : node_exporter running] ****************************************
+20:05:57 Wednesday 23 December 2026  20:05:57 +0000 (0:00:00.035)       0:01:47.473 **** 
+20:05:57 ok: [oracle-host]
+20:05:57 
+20:05:57 TASK [watchdog : Watchdog timer enabled] ***************************************
+20:05:57 Wednesday 23 December 2026  20:05:57 +0000 (0:00:00.372)       0:01:47.846 **** 
+20:05:57 ok: [oracle-host]
+20:05:57 
+20:05:57 PLAY [Smoke tests on the app container] ****************************************
+20:05:57 
+20:05:57 PLAY [Smoke tests over the private network] ************************************
+20:05:57 
+20:05:57 PLAY [Smoke tests of the tunnel] ***********************************************
+20:05:57 
+20:05:57 PLAY [Smoke tests on the Linode] ***********************************************
+20:05:57 
+20:05:57 PLAY [Linode is closed from the Internet except 22/80/443] *********************
+20:05:57 
+20:05:57 PLAY [End-to-end smoke tests through the public URL] ***************************
+20:05:57 
+20:05:57 PLAY RECAP *********************************************************************
+20:05:57 linode-ams                 : ok=71   changed=8    unreachable=0    failed=0    skipped=3    rescued=0    ignored=0   
+20:05:57 oracle-host                : ok=23   changed=0    unreachable=0    failed=0    skipped=3    rescued=0    ignored=0   
+20:05:57 sis6-app                   : ok=55   changed=0    unreachable=0    failed=0    skipped=2    rescued=0    ignored=0   
+20:05:57 
+20:05:57 Wednesday 23 December 2026  20:05:57 +0000 (0:00:00.372)       0:01:48.218 **** 
+20:05:57 =============================================================================== 
+20:05:57 standby : Build the replica from the primary (pg_basebackup through the tunnel) --- 7.70s
+20:05:57 firewall : Default policies --------------------------------------------- 5.05s
+20:05:57 firewall : Default policies --------------------------------------------- 2.62s
+20:05:57 permissions : Sudoers drop-ins, validated by visudo --------------------- 2.51s
+20:05:57 monitoring : Prometheus, alert rules, blackbox -------------------------- 2.49s
+20:05:57 standby : Restore check and replica metrics units ----------------------- 2.35s
+20:05:57 standby : Replica scripts (build, metrics, failover) -------------------- 1.90s
+20:05:57 permissions : File ACLs for role groups --------------------------------- 1.74s
+20:05:57 watchdog : node_exporter ------------------------------------------------ 1.70s
+20:05:57 wireguard : WireGuard tools --------------------------------------------- 1.70s
+20:05:57 Gathering Facts --------------------------------------------------------- 1.64s
+20:05:57 users : One user per role ----------------------------------------------- 1.61s
+20:05:57 Gathering Facts --------------------------------------------------------- 1.59s
+20:05:57 Gathering Facts --------------------------------------------------------- 1.59s
+20:05:57 Gathering Facts --------------------------------------------------------- 1.51s
+20:05:57 Playbook run took 0 days, 0 hours, 1 minutes, 48 seconds
+20:05:58 <== Ansible configuration (3 machines): 109s
+20:05:58 
+20:05:58 ==> Smoke tests
+20:05:58 
+20:05:58 PLAY [Preflight, no failover in progress] **************************************
+20:05:58 
+20:05:58 TASK [Is a failover active?] ***************************************************
+20:05:58 Wednesday 23 December 2026  20:05:58 +0000 (0:00:00.010)       0:00:00.010 **** 
+20:05:59 ok: [linode-ams]
+20:05:59 
+20:05:59 TASK [Stop if the Linode is the primary now] ***********************************
+20:05:59 Wednesday 23 December 2026  20:05:59 +0000 (0:00:00.459)       0:00:00.470 **** 
+20:05:59 ok: [linode-ams]
+20:05:59 
+20:05:59 PLAY [Linode base (same users, sudo, SSH and firewall rules as the app container)] ***
+20:05:59 
+20:05:59 TASK [Gathering Facts] *********************************************************
+20:05:59 Wednesday 23 December 2026  20:05:59 +0000 (0:00:00.034)       0:00:00.505 **** 
+20:06:00 ok: [linode-ams]
+20:06:00 
+20:06:00 PLAY [WireGuard tunnel Oracle host <-> Linode] *********************************
+20:06:00 
+20:06:00 TASK [Gathering Facts] *********************************************************
+20:06:00 Wednesday 23 December 2026  20:06:00 +0000 (0:00:01.404)       0:00:01.909 **** 
+20:06:02 ok: [linode-ams]
+20:06:02 ok: [oracle-host]
+20:06:02 
+20:06:02 PLAY [Offsite backup server (Linode)] ******************************************
+20:06:02 
+20:06:02 TASK [Gathering Facts] *********************************************************
+20:06:02 Wednesday 23 December 2026  20:06:02 +0000 (0:00:01.513)       0:00:03.422 **** 
+20:06:03 ok: [linode-ams]
+20:06:03 
+20:06:03 PLAY [Vikunja host (app container)] ********************************************
+20:06:03 
+20:06:03 TASK [Gathering Facts] *********************************************************
+20:06:03 Wednesday 23 December 2026  20:06:03 +0000 (0:00:01.076)       0:00:04.499 **** 
+20:06:04 ok: [sis6-app]
+20:06:04 
+20:06:04 PLAY [Edge proxy (Oracle host)] ************************************************
+20:06:04 
+20:06:04 TASK [Gathering Facts] *********************************************************
+20:06:04 Wednesday 23 December 2026  20:06:04 +0000 (0:00:01.215)       0:00:05.714 **** 
+20:06:06 ok: [oracle-host]
+20:06:06 
+20:06:06 PLAY [Warm standby and monitoring (Linode)] ************************************
+20:06:06 
+20:06:06 TASK [Gathering Facts] *********************************************************
+20:06:06 Wednesday 23 December 2026  20:06:06 +0000 (0:00:02.450)       0:00:08.165 **** 
+20:06:07 ok: [linode-ams]
+20:06:07 
+20:06:08 PLAY [Watchdog of the monitoring (Oracle host)] ********************************
+20:06:08 
+20:06:08 TASK [Gathering Facts] *********************************************************
+20:06:08 Wednesday 23 December 2026  20:06:07 +0000 (0:00:01.179)       0:00:09.344 **** 
+20:06:09 ok: [oracle-host]
+20:06:09 
+20:06:09 PLAY [Smoke tests on the app container] ****************************************
+20:06:09 
+20:06:09 TASK [Run smoke tests of every role] *******************************************
+20:06:09 Wednesday 23 December 2026  20:06:09 +0000 (0:00:01.471)       0:00:10.816 **** 
+20:06:09 included: base for sis6-app => (item=base)
+20:06:09 included: docker for sis6-app => (item=docker)
+20:06:09 included: filesystem for sis6-app => (item=filesystem)
+20:06:09 included: users for sis6-app => (item=users)
+20:06:09 included: permissions for sis6-app => (item=permissions)
+20:06:09 included: ssh for sis6-app => (item=ssh)
+20:06:09 included: vikunja for sis6-app => (item=vikunja)
+20:06:09 included: caddy for sis6-app => (item=caddy)
+20:06:09 included: firewall for sis6-app => (item=firewall)
+20:06:09 included: network for sis6-app => (item=network)
+20:06:09 included: backup for sis6-app => (item=backup)
+20:06:09 included: replication for sis6-app => (item=replication)
+20:06:09 
+20:06:09 TASK [base : [base] binaries run] **********************************************
+20:06:09 Wednesday 23 December 2026  20:06:09 +0000 (0:00:00.125)       0:00:10.942 **** 
+20:06:09 [WARNING]: TASK: base : [base] binaries run: The loop variable 'item' is
+20:06:09 already in use. You should set the `loop_var` value in the `loop_control`
+20:06:09 option for the task to something else to avoid variable collisions and
+20:06:09 unexpected behavior.
+20:06:10 ok: [sis6-app] => (item=htop --version)
+20:06:10 ok: [sis6-app] => (item=gh --version)
+20:06:10 ok: [sis6-app] => (item=yq --version)
+20:06:10 
+20:06:10 TASK [docker : [docker] daemon answers] ****************************************
+20:06:10 Wednesday 23 December 2026  20:06:10 +0000 (0:00:00.783)       0:00:11.725 **** 
+20:06:10 ok: [sis6-app]
+20:06:10 
+20:06:10 TASK [docker : [docker] compose plugin present] ********************************
+20:06:10 Wednesday 23 December 2026  20:06:10 +0000 (0:00:00.277)       0:00:12.002 **** 
+20:06:10 ok: [sis6-app]
+20:06:10 
+20:06:10 TASK [filesystem : [filesystem] stat layout] ***********************************
+20:06:10 Wednesday 23 December 2026  20:06:10 +0000 (0:00:00.281)       0:00:12.283 **** 
+20:06:10 [WARNING]: TASK: filesystem : [filesystem] stat layout: The loop variable
+20:06:10 'item' is already in use. You should set the `loop_var` value in the
+20:06:10 `loop_control` option for the task to something else to avoid variable
+20:06:10 collisions and unexpected behavior.
+20:06:12 ok: [sis6-app] => (item={'path': '/opt/vikunja', 'owner': 'vikunja', 'group': 'vikunja', 'mode': '0775'})
+20:06:12 ok: [sis6-app] => (item={'path': '/etc/vikunja', 'owner': 'root', 'group': 'vikunja', 'mode': '0750'})
+20:06:12 ok: [sis6-app] => (item={'path': '/var/lib/vikunja', 'owner': 'vikunja', 'group': 'vikunja', 'mode': '0750'})
+20:06:12 ok: [sis6-app] => (item={'path': '/var/lib/vikunja/files', 'owner': 'vikunja', 'group': 'vikunja', 'mode': '0750'})
+20:06:12 ok: [sis6-app] => (item={'path': '/var/log/vikunja', 'owner': 'vikunja', 'group': 'adm', 'mode': '0750'})
+20:06:12 ok: [sis6-app] => (item={'path': '/var/backups/vikunja', 'owner': 'root', 'group': 'root', 'mode': '0770'})
+20:06:12 
+20:06:12 TASK [filesystem : [filesystem] owner, group and mode match] *******************
+20:06:12 Wednesday 23 December 2026  20:06:12 +0000 (0:00:01.195)       0:00:13.478 **** 
+20:06:12 [WARNING]: TASK: filesystem : [filesystem] owner, group and mode match: The
+20:06:12 loop variable 'item' is already in use. You should set the `loop_var` value in
+20:06:12 the `loop_control` option for the task to something else to avoid variable
+20:06:12 collisions and unexpected behavior.
+20:06:12 ok: [sis6-app] => (item=/opt/vikunja)
+20:06:12 ok: [sis6-app] => (item=/etc/vikunja)
+20:06:12 ok: [sis6-app] => (item=/var/lib/vikunja)
+20:06:12 ok: [sis6-app] => (item=/var/lib/vikunja/files)
+20:06:12 ok: [sis6-app] => (item=/var/log/vikunja)
+20:06:12 ok: [sis6-app] => (item=/var/backups/vikunja)
+20:06:12 
+20:06:12 TASK [filesystem : [filesystem] service user has no login shell] ***************
+20:06:12 Wednesday 23 December 2026  20:06:12 +0000 (0:00:00.088)       0:00:13.567 **** 
+20:06:12 ok: [sis6-app]
+20:06:12 
+20:06:12 TASK [users : [users] read memberships] ****************************************
+20:06:12 Wednesday 23 December 2026  20:06:12 +0000 (0:00:00.236)       0:00:13.804 **** 
+20:06:12 [WARNING]: TASK: users : [users] read memberships: The loop variable 'item' is
+20:06:12 already in use. You should set the `loop_var` value in the `loop_control`
+20:06:12 option for the task to something else to avoid variable collisions and
+20:06:12 unexpected behavior.
+20:06:13 ok: [sis6-app] => (item=sysadmin1)
+20:06:13 ok: [sis6-app] => (item=devops1)
+20:06:13 ok: [sis6-app] => (item=auditor1)
+20:06:13 ok: [sis6-app] => (item=automation_bot)
+20:06:13 ok: [sis6-app] => (item=backup_op)
+20:06:13 
+20:06:13 TASK [users : [users] every user is in its role groups] ************************
+20:06:13 Wednesday 23 December 2026  20:06:13 +0000 (0:00:01.000)       0:00:14.804 **** 
+20:06:13 [WARNING]: TASK: users : [users] every user is in its role groups: The loop
+20:06:13 variable 'item' is already in use. You should set the `loop_var` value in the
+20:06:13 `loop_control` option for the task to something else to avoid variable
+20:06:13 collisions and unexpected behavior.
+20:06:13 ok: [sis6-app] => (item=sysadmin1)
+20:06:13 ok: [sis6-app] => (item=devops1)
+20:06:13 ok: [sis6-app] => (item=auditor1)
+20:06:13 ok: [sis6-app] => (item=automation_bot)
+20:06:13 ok: [sis6-app] => (item=backup_op)
+20:06:13 
+20:06:13 TASK [permissions : [permissions] whole sudoers config is valid] ***************
+20:06:13 Wednesday 23 December 2026  20:06:13 +0000 (0:00:00.093)       0:00:14.898 **** 
+20:06:13 ok: [sis6-app]
+20:06:13 
+20:06:13 TASK [permissions : [permissions] each role may run its command] ***************
+20:06:13 Wednesday 23 December 2026  20:06:13 +0000 (0:00:00.303)       0:00:15.202 **** 
+20:06:13 [WARNING]: TASK: permissions : [permissions] each role may run its command: The
+20:06:13 loop variable 'item' is already in use. You should set the `loop_var` value in
+20:06:13 the `loop_control` option for the task to something else to avoid variable
+20:06:13 collisions and unexpected behavior.
+20:06:14 ok: [sis6-app] => (item=sysadmin1)
+20:06:14 ok: [sis6-app] => (item=devops1)
+20:06:14 ok: [sis6-app] => (item=auditor1)
+20:06:14 ok: [sis6-app] => (item=automation_bot)
+20:06:14 ok: [sis6-app] => (item=backup_op)
+20:06:14 
+20:06:14 TASK [permissions : [permissions] devops1 may not run arbitrary commands] ******
+20:06:14 Wednesday 23 December 2026  20:06:14 +0000 (0:00:01.039)       0:00:16.241 **** 
+20:06:15 ok: [sis6-app]
+20:06:15 
+20:06:15 TASK [permissions : [permissions] read ACLs] ***********************************
+20:06:15 Wednesday 23 December 2026  20:06:15 +0000 (0:00:00.221)       0:00:16.463 **** 
+20:06:15 [WARNING]: TASK: permissions : [permissions] read ACLs: The loop variable
+20:06:15 'item' is already in use. You should set the `loop_var` value in the
+20:06:15 `loop_control` option for the task to something else to avoid variable
+20:06:15 collisions and unexpected behavior.
+20:06:16 ok: [sis6-app] => (item=/opt/vikunja)
+20:06:16 ok: [sis6-app] => (item=/var/backups/vikunja)
+20:06:16 ok: [sis6-app] => (item=/var/lib/vikunja)
+20:06:16 ok: [sis6-app] => (item=/var/lib/vikunja/files)
+20:06:16 ok: [sis6-app] => (item=/var/log/vikunja)
+20:06:16 ok: [sis6-app] => (item=/var/log/vikunja/app.log)
+20:06:16 
+20:06:16 TASK [permissions : [permissions] ACL entry exists] ****************************
+20:06:16 Wednesday 23 December 2026  20:06:16 +0000 (0:00:01.146)       0:00:17.610 **** 
+20:06:16 [WARNING]: TASK: permissions : [permissions] ACL entry exists: The loop
+20:06:16 variable 'item' is already in use. You should set the `loop_var` value in the
+20:06:16 `loop_control` option for the task to something else to avoid variable
+20:06:16 collisions and unexpected behavior.
+20:06:16 ok: [sis6-app] => (item=deploy on /opt/vikunja)
+20:06:16 ok: [sis6-app] => (item=backup on /var/backups/vikunja)
+20:06:16 ok: [sis6-app] => (item=backup on /var/lib/vikunja)
+20:06:16 ok: [sis6-app] => (item=backup on /var/lib/vikunja/files)
+20:06:16 ok: [sis6-app] => (item=audit on /var/log/vikunja)
+20:06:16 ok: [sis6-app] => (item=audit on /var/log/vikunja/app.log)
+20:06:16 
+20:06:16 TASK [ssh : [ssh] effective sshd config] ***************************************
+20:06:16 Wednesday 23 December 2026  20:06:16 +0000 (0:00:00.094)       0:00:17.704 **** 
+20:06:16 ok: [sis6-app]
+20:06:16 
+20:06:16 TASK [ssh : [ssh] hardening is active] *****************************************
+20:06:16 Wednesday 23 December 2026  20:06:16 +0000 (0:00:00.228)       0:00:17.933 **** 
+20:06:16 ok: [sis6-app]
+20:06:16 
+20:06:16 TASK [ssh : [ssh] automation_bot key fingerprint] ******************************
+20:06:16 Wednesday 23 December 2026  20:06:16 +0000 (0:00:00.044)       0:00:17.977 **** 
+20:06:16 ok: [sis6-app]
+20:06:16 
+20:06:16 TASK [ssh : [ssh] port 22 listens] *********************************************
+20:06:16 Wednesday 23 December 2026  20:06:16 +0000 (0:00:00.216)       0:00:18.194 **** 
+20:06:17 ok: [sis6-app]
+20:06:17 
+20:06:17 TASK [vikunja : [vikunja] unit enabled and active] *****************************
+20:06:17 Wednesday 23 December 2026  20:06:17 +0000 (0:00:00.378)       0:00:18.573 **** 
+20:06:17 [WARNING]: TASK: vikunja : [vikunja] unit enabled and active: The loop variable
+20:06:17 'item' is already in use. You should set the `loop_var` value in the
+20:06:17 `loop_control` option for the task to something else to avoid variable
+20:06:17 collisions and unexpected behavior.
+20:06:17 ok: [sis6-app] => (item=enabled)
+20:06:17 ok: [sis6-app] => (item=active)
+20:06:17 
+20:06:17 TASK [vikunja : [vikunja] containers running] **********************************
+20:06:17 Wednesday 23 December 2026  20:06:17 +0000 (0:00:00.428)       0:00:19.001 **** 
+20:06:17 [WARNING]: TASK: vikunja : [vikunja] containers running: The loop variable
+20:06:17 'item' is already in use. You should set the `loop_var` value in the
+20:06:17 `loop_control` option for the task to something else to avoid variable
+20:06:17 collisions and unexpected behavior.
+20:06:18 ok: [sis6-app] => (item=vikunja)
+20:06:18 ok: [sis6-app] => (item=vikunja-db)
+20:06:18 
+20:06:18 TASK [vikunja : [vikunja] app container runs as service account] ***************
+20:06:18 Wednesday 23 December 2026  20:06:18 +0000 (0:00:00.472)       0:00:19.473 **** 
+20:06:18 ok: [sis6-app]
+20:06:18 
+20:06:18 TASK [vikunja : [vikunja] API answers on localhost] ****************************
+20:06:18 Wednesday 23 December 2026  20:06:18 +0000 (0:00:00.251)       0:00:19.725 **** 
+20:06:18 ok: [sis6-app]
+20:06:18 
+20:06:18 TASK [vikunja : [vikunja] version] *********************************************
+20:06:18 Wednesday 23 December 2026  20:06:18 +0000 (0:00:00.514)       0:00:20.239 **** 
+20:06:18 ok: [sis6-app] => 
+20:06:18     msg: Vikunja v2.6.0
+20:06:18 
+20:06:18 TASK [caddy : [caddy] service active] ******************************************
+20:06:18 Wednesday 23 December 2026  20:06:18 +0000 (0:00:00.044)       0:00:20.284 **** 
+20:06:19 ok: [sis6-app]
+20:06:19 
+20:06:19 TASK [caddy : [caddy] ports 80 and 443 listen] *********************************
+20:06:19 Wednesday 23 December 2026  20:06:19 +0000 (0:00:00.226)       0:00:20.510 **** 
+20:06:19 [WARNING]: TASK: caddy : [caddy] ports 80 and 443 listen: The loop variable
+20:06:19 'item' is already in use. You should set the `loop_var` value in the
+20:06:19 `loop_control` option for the task to something else to avoid variable
+20:06:19 collisions and unexpected behavior.
+20:06:19 ok: [sis6-app] => (item=80)
+20:06:19 ok: [sis6-app] => (item=443)
+20:06:19 
+20:06:19 TASK [caddy : [caddy] HTTPS proxies to Vikunja] ********************************
+20:06:19 Wednesday 23 December 2026  20:06:19 +0000 (0:00:00.397)       0:00:20.908 **** 
+20:06:19 ok: [sis6-app]
+20:06:19 
+20:06:19 TASK [firewall : [firewall] ufw status] ****************************************
+20:06:19 Wednesday 23 December 2026  20:06:19 +0000 (0:00:00.340)       0:00:21.249 **** 
+20:06:20 ok: [sis6-app]
+20:06:20 
+20:06:20 TASK [firewall : [firewall] active, deny incoming, only 22/80/443] *************
+20:06:20 Wednesday 23 December 2026  20:06:20 +0000 (0:00:00.298)       0:00:21.547 **** 
+20:06:20 ok: [sis6-app]
+20:06:20 
+20:06:20 TASK [network : [network] default route and DNS work] **************************
+20:06:20 Wednesday 23 December 2026  20:06:20 +0000 (0:00:00.056)       0:00:21.603 **** 
+20:06:20 [WARNING]: TASK: network : [network] default route and DNS work: The loop
+20:06:20 variable 'item' is already in use. You should set the `loop_var` value in the
+20:06:20 `loop_control` option for the task to something else to avoid variable
+20:06:20 collisions and unexpected behavior.
+20:06:20 ok: [sis6-app] => (item=ip route show default)
+20:06:20 ok: [sis6-app] => (item=getent hosts github.com)
+20:06:20 
+20:06:20 TASK [network : [network] map saved] *******************************************
+20:06:20 Wednesday 23 December 2026  20:06:20 +0000 (0:00:00.412)       0:00:22.015 **** 
+20:06:20 ok: [sis6-app]
+20:06:20 
+20:06:20 TASK [backup : [backup] timer enabled and active] ******************************
+20:06:20 Wednesday 23 December 2026  20:06:20 +0000 (0:00:00.246)       0:00:22.262 **** 
+20:06:20 [WARNING]: TASK: backup : [backup] timer enabled and active: The loop variable
+20:06:20 'item' is already in use. You should set the `loop_var` value in the
+20:06:20 `loop_control` option for the task to something else to avoid variable
+20:06:20 collisions and unexpected behavior.
+20:06:21 ok: [sis6-app] => (item=enabled)
+20:06:21 ok: [sis6-app] => (item=active)
+20:06:21 
+20:06:21 TASK [backup : [backup] dump directory is the separate LXD volume] *************
+20:06:21 Wednesday 23 December 2026  20:06:21 +0000 (0:00:00.406)       0:00:22.668 **** 
+20:06:21 ok: [sis6-app]
+20:06:21 
+20:06:21 TASK [backup : [backup] run one backup now] ************************************
+20:06:21 Wednesday 23 December 2026  20:06:21 +0000 (0:00:00.215)       0:00:22.883 **** 
+20:06:23 ok: [sis6-app]
+20:06:23 
+20:06:23 TASK [backup : [backup] the run also sent the offsite copy] ********************
+20:06:23 Wednesday 23 December 2026  20:06:23 +0000 (0:00:02.395)       0:00:25.278 **** 
+20:06:24 ok: [sis6-app]
+20:06:24 
+20:06:24 TASK [backup : [backup] newest dump is a valid gzip with the Vikunja schema] ***
+20:06:24 Wednesday 23 December 2026  20:06:24 +0000 (0:00:00.253)       0:00:25.532 **** 
+20:06:24 ok: [sis6-app]
+20:06:24 
+20:06:24 TASK [backup : [backup] result] ************************************************
+20:06:24 Wednesday 23 December 2026  20:06:24 +0000 (0:00:00.224)       0:00:25.757 **** 
+20:06:24 ok: [sis6-app] => 
+20:06:24     msg: /var/backups/vikunja/vikunja-20261223-200622.sql.gz 8877 bytes
+20:06:24 
+20:06:24 TASK [replication : [replication] PostgreSQL port is guarded (DOCKER-USER drops everyone but the Linode)] ***
+20:06:24 Wednesday 23 December 2026  20:06:24 +0000 (0:00:00.041)       0:00:25.799 **** 
+20:06:24 ok: [sis6-app]
+20:06:24 
+20:06:24 TASK [replication : [replication] the Linode streams from this primary through its slot] ***
+20:06:24 Wednesday 23 December 2026  20:06:24 +0000 (0:00:00.216)       0:00:26.015 **** 
+20:07:28 FAILED - RETRYING: [sis6-app]: [replication] the Linode streams from this primary through its slot (12 retries left).
+20:07:28 FAILED - RETRYING: [sis6-app]: [replication] the Linode streams from this primary through its slot (11 retries left).
+20:07:28 FAILED - RETRYING: [sis6-app]: [replication] the Linode streams from this primary through its slot (10 retries left).
+20:07:28 FAILED - RETRYING: [sis6-app]: [replication] the Linode streams from this primary through its slot (9 retries left).
+20:07:28 FAILED - RETRYING: [sis6-app]: [replication] the Linode streams from this primary through its slot (8 retries left).
+20:07:28 FAILED - RETRYING: [sis6-app]: [replication] the Linode streams from this primary through its slot (7 retries left).
+20:07:28 FAILED - RETRYING: [sis6-app]: [replication] the Linode streams from this primary through its slot (6 retries left).
+20:07:28 FAILED - RETRYING: [sis6-app]: [replication] the Linode streams from this primary through its slot (5 retries left).
+20:07:28 FAILED - RETRYING: [sis6-app]: [replication] the Linode streams from this primary through its slot (4 retries left).
+20:07:28 FAILED - RETRYING: [sis6-app]: [replication] the Linode streams from this primary through its slot (3 retries left).
+20:07:28 FAILED - RETRYING: [sis6-app]: [replication] the Linode streams from this primary through its slot (2 retries left).
+20:07:28 FAILED - RETRYING: [sis6-app]: [replication] the Linode streams from this primary through its slot (1 retries left).
+20:07:28 fatal: [sis6-app]: FAILED! => 
+20:07:28     attempts: 12
+20:07:28     changed: false
+20:07:28     cmd:
+20:07:28     - docker
+20:07:28     - exec
+20:07:28     - vikunja-db
+20:07:28     - psql
+20:07:28     - -tA
+20:07:28     - -U
+20:07:28     - vikunja
+20:07:28     - -d
+20:07:28     - postgres
+20:07:28     - -c
+20:07:28     - |-
+20:07:28         select s.active || ' ' || coalesce(r.state, '-') || ' ' || coalesce(host(r.client_addr), '-')
+20:07:28          from pg_replication_slots s left join pg_stat_replication r on r.pid = s.active_pid
+20:07:28          where s.slot_name = 'standby_ams'
+20:07:28     delta: '0:00:00.078652'
+20:07:28     end: '2026-12-23 20:07:28.080397'
+20:07:28     msg: ''
+20:07:28     rc: 0
+20:07:28     start: '2026-12-23 20:07:28.001745'
+20:07:28     stderr: ''
+20:07:28     stderr_lines: <omitted>
+20:07:28     stdout: true streaming 10.77.0.2
+20:07:28     stdout_lines: <omitted>
+20:07:28 
+20:07:28 PLAY RECAP *********************************************************************
+20:07:28 linode-ams                 : ok=6    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+20:07:28 oracle-host                : ok=3    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+20:07:28 sis6-app                   : ok=49   changed=0    unreachable=0    failed=1    skipped=0    rescued=0    ignored=0   
+20:07:28 
+20:07:28 Wednesday 23 December 2026  20:07:28 +0000 (0:01:03.446)       0:01:29.462 **** 
+20:07:28 =============================================================================== 
+20:07:28 replication : [replication] the Linode streams from this primary through its slot -- 63.45s
+20:07:28 Gathering Facts --------------------------------------------------------- 2.45s
+20:07:28 backup : [backup] run one backup now ------------------------------------ 2.40s
+20:07:28 Gathering Facts --------------------------------------------------------- 1.51s
+20:07:28 Gathering Facts --------------------------------------------------------- 1.47s
+20:07:28 Gathering Facts --------------------------------------------------------- 1.40s
+20:07:28 Gathering Facts --------------------------------------------------------- 1.22s
+20:07:28 filesystem : [filesystem] stat layout ----------------------------------- 1.20s
+20:07:28 Gathering Facts --------------------------------------------------------- 1.18s
+20:07:28 permissions : [permissions] read ACLs ----------------------------------- 1.15s
+20:07:28 Gathering Facts --------------------------------------------------------- 1.08s
+20:07:28 permissions : [permissions] each role may run its command --------------- 1.04s
+20:07:28 users : [users] read memberships ---------------------------------------- 1.00s
+20:07:28 base : [base] binaries run ---------------------------------------------- 0.78s
+20:07:28 vikunja : [vikunja] API answers on localhost ---------------------------- 0.51s
+20:07:28 Playbook run took 0 days, 0 hours, 1 minutes, 29 seconds

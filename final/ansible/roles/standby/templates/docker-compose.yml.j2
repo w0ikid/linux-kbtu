@@ -1,8 +1,13 @@
 # Managed by Ansible (final/ansible/roles/standby). Same images as the primary.
+# db is a hot standby of the primary PostgreSQL (streaming replication through
+# the tunnel); after a failover it is promoted and Vikunja writes to it.
 services:
   vikunja:
     image: {{ vikunja_image }}
     container_name: standby-vikunja
+    # Vikunja needs a writable database: it starts only after a failover
+    # (kbtu-failover runs "--profile failover up").
+    profiles: [failover]
     depends_on:
       db:
         condition: service_healthy
@@ -17,17 +22,11 @@ services:
   db:
     image: {{ postgres_image }}
     container_name: standby-db
-    environment:
-      POSTGRES_USER: vikunja
-      POSTGRES_PASSWORD: "{{ standby_db_password }}"
-      POSTGRES_DB: vikunja
     volumes:
-      - pgdata:/var/lib/postgresql/data
+      # Copy of the primary cluster made by kbtu-replica-init (pg_basebackup).
+      - {{ replica_data }}:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U vikunja"]
       interval: 10s
       retries: 5
     restart: unless-stopped
-
-volumes:
-  pgdata:

@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
-# Rebuilds the standby Vikunja from the newest offsite snapshot and writes the
-# result for Prometheus (node_exporter textfile collector).
+# Restore check: the newest offsite snapshot is restored into a throwaway
+# PostgreSQL and counted. The live standby is a streaming replica, so the
+# backups are proven here. Result goes to Prometheus (node_exporter textfile).
 set -euo pipefail
 REPO=/srv/restic/sis6
 export RESTIC_PASSWORD_FILE=/etc/restic-sis6.pass
 PROM_DIR=/var/lib/node_exporter/textfile
-COMPOSE=(docker compose -f /opt/standby/docker-compose.yml)
-psql() { docker exec -i standby-db psql -v ON_ERROR_STOP=1 -U vikunja "$@"; }
+IMAGE=$(docker inspect -f '{{.Config.Image}}' standby-db)
+NAME=restore-check
 
 if [[ ! -d $REPO/snapshots ]] || [[ -z $(ls -A "$REPO/snapshots") ]]; then
   echo "no offsite snapshot yet, nothing to restore"
@@ -14,30 +15,30 @@ if [[ ! -d $REPO/snapshots ]] || [[ -z $(ls -A "$REPO/snapshots") ]]; then
 fi
 
 tmp=$(mktemp -d)
-trap 'rm -rf "$tmp"' EXIT
+cleanup() { docker rm -f "$NAME" >/dev/null 2>&1 || true; rm -rf "$tmp"; }
+trap cleanup EXIT
 restic -r "$REPO" --no-lock dump latest /vikunja.sql.gz > "$tmp/dump.sql.gz"
 gzip -t "$tmp/dump.sql.gz"
 snap=$(restic -r "$REPO" --no-lock snapshots --latest 1 --json \
   | python3 -c 'import json,sys; s=json.load(sys.stdin)[-1]; print(s["short_id"], s["time"][:19])')
 
-"${COMPOSE[@]}" stop vikunja
-psql -q -d postgres -c 'DROP DATABASE IF EXISTS vikunja WITH (FORCE)' -c 'CREATE DATABASE vikunja OWNER vikunja'
-zcat "$tmp/dump.sql.gz" | psql -q -d vikunja >/dev/null
-"${COMPOSE[@]}" start vikunja
-
-for _ in $(seq 30); do
-  curl -fsS -o /dev/null http://127.0.0.1:3456/api/v1/info && break
-  sleep 2
+docker rm -f "$NAME" >/dev/null 2>&1 || true
+docker run -d --name "$NAME" --tmpfs /var/lib/postgresql/data \
+  -e POSTGRES_USER=vikunja -e POSTGRES_PASSWORD=restore-check -e POSTGRES_DB=vikunja "$IMAGE" >/dev/null
+for _ in $(seq 60); do
+  docker logs "$NAME" 2>&1 | grep -q 'init process complete' && docker exec "$NAME" pg_isready -q -U vikunja && break
+  sleep 1
 done
-curl -fsS -o /dev/null http://127.0.0.1:3456/api/v1/info
+psql() { docker exec -i "$NAME" psql -v ON_ERROR_STOP=1 -U vikunja -d vikunja "$@"; }
+zcat "$tmp/dump.sql.gz" | psql -q >/dev/null
 
-projects=$(psql -tA -d vikunja -c 'select count(*) from projects')
-tasks=$(psql -tA -d vikunja -c 'select count(*) from tasks')
-users=$(psql -tA -d vikunja -c 'select count(*) from users')
+projects=$(psql -tA -c 'select count(*) from projects')
+tasks=$(psql -tA -c 'select count(*) from tasks')
+users=$(psql -tA -c 'select count(*) from users')
 
 mkdir -p "$PROM_DIR"
 cat > "$PROM_DIR/standby_restore.prom.tmp" <<METRICS
-# HELP sis6_standby_restore_last_success_timestamp_seconds Last successful restore of the standby.
+# HELP sis6_standby_restore_last_success_timestamp_seconds Last successful restore check of the offsite backup.
 # TYPE sis6_standby_restore_last_success_timestamp_seconds gauge
 sis6_standby_restore_last_success_timestamp_seconds $(date +%s)
 sis6_standby_rows{table="projects"} $projects

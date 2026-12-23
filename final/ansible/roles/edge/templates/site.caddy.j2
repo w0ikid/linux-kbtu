@@ -1,4 +1,4 @@
-{{ public_host }} {
+{{ public_host }}, {{ public_domain }} {
 	encode gzip
 	# TLS to the container as well: its Caddy uses an internal CA that is trusted here.
 	reverse_proxy https://{{ app_ip }} {

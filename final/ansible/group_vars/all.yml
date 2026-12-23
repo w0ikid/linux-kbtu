@@ -43,6 +43,17 @@ monitor_host: "monitor.{{ linode_ip }}.sslip.io"
 monitor_user: admin
 monitor_password: "{{ lookup('password', long_lived_credentials ~ '/monitor_password chars=ascii_letters,digits length=20') }}"
 
+# Public domain of the project (DuckDNS). Points to the Oracle host; a failover
+# moves it to the Linode. Token: ~/.config/linux-kbtu/duckdns.env.
+duckdns_name: kbtu-linux
+public_domain: "{{ duckdns_name }}.duckdns.org"
+duckdns_token: "{{ lookup('env', 'DUCKDNS_TOKEN') }}"
+
+# Streaming replication Oracle (primary) -> Linode (hot standby).
+replication_password: "{{ lookup('password', playbook_dir ~ '/credentials/replication_password chars=ascii_letters,digits length=32') }}"
+replication_slot: standby_ams
+failover_flag: /var/lib/kbtu/failover-active
+
 # Telegram bot for alerts: ~/.config/linux-kbtu/telegram.env, loaded by deploy.sh.
 telegram_bot_token: "{{ lookup('env', 'TELEGRAM_BOT_TOKEN') }}"
 telegram_chat_id: "{{ lookup('env', 'TELEGRAM_CHAT_ID') }}"

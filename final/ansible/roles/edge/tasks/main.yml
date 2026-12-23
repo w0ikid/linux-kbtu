@@ -25,6 +25,16 @@
     validate: caddy validate --adapter caddyfile --config %s
   notify: Reload edge caddy
 
+- name: Public domain points to the Oracle host (DuckDNS)
+  ansible.builtin.uri:
+    url: "https://www.duckdns.org/update?domains={{ duckdns_name }}&token={{ duckdns_token }}&ip={{ oracle_public_ip }}&verbose=true"
+    return_content: true
+  register: ddns
+  changed_when: "'UPDATED' in ddns.content"
+  failed_when: not ddns.content.startswith('OK')
+  no_log: true
+  when: edge_state == 'present'
+
 - name: Remove trusted CA on teardown
   ansible.builtin.file:
     path: "{{ edge_ca_path }}"

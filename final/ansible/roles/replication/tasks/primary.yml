@@ -1,0 +1,25 @@
+# Primary side, part 2 (the database is running): replication role, access
+# rule, a slot for the Linode and a cap on the WAL the slot may hold.
+- name: Replication role, slot and WAL limit
+  ansible.builtin.shell: |
+    set -e
+    docker exec -i vikunja-db psql -v ON_ERROR_STOP=1 -U vikunja -d postgres -qtA -v pw="$PW" <<'SQL'
+    SELECT 'role-created' WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'replicator');
+    SELECT 'CREATE ROLE replicator WITH REPLICATION LOGIN'
+      WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'replicator') \gexec
+    ALTER ROLE replicator PASSWORD :'pw';
+    -- A slot that went past max_slot_wal_keep_size (replica away too long) is useless.
+    SELECT 'slot-created' FROM pg_drop_replication_slot('{{ replication_slot }}')
+      WHERE EXISTS (SELECT FROM pg_replication_slots WHERE slot_name = '{{ replication_slot }}' AND wal_status = 'lost' AND NOT active);
+    SELECT 'slot-created' FROM pg_create_physical_replication_slot('{{ replication_slot }}')
+      WHERE NOT EXISTS (SELECT FROM pg_replication_slots WHERE slot_name = '{{ replication_slot }}');
+    SELECT 'wal-limit-set' WHERE current_setting('max_slot_wal_keep_size') <> '1GB';
+    SQL
+    docker exec vikunja-db psql -qtA -U vikunja -d postgres -c "ALTER SYSTEM SET max_slot_wal_keep_size = '1GB'"
+    docker exec vikunja-db sh -c 'grep -q "^host replication replicator" "$PGDATA/pg_hba.conf" ||
+      { echo "host replication replicator {{ wg_ips['linode-ams'] }}/32 scram-sha-256" >> "$PGDATA/pg_hba.conf"; echo hba-added; }'
+    docker exec vikunja-db psql -qtA -U vikunja -d postgres -c "SELECT pg_reload_conf()" >/dev/null
+  environment:
+    PW: "{{ replication_password }}"
+  register: repl
+  changed_when: repl.stdout is search('created|added|set')

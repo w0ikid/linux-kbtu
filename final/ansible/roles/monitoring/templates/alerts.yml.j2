@@ -11,13 +11,36 @@ groups:
           summary: "Vikunja не отвечает (основной сайт на Oracle)"
           description: "{{ $labels.instance }} не отдаёт 200 больше 30 секунд."
 
-      - alert: StandbyDown
-        expr: probe_success{job="http", site="standby"} == 0
-        for: 2m
+      - alert: DomainDown
+        expr: probe_success{job="http", site="domain"} == 0
+        for: 1m
+        labels: { severity: critical }
+        annotations:
+          summary: "Сайт для пользователей не открывается"
+          description: "{{ $labels.instance }} не отдаёт 200 больше минуты. Если Oracle недоступен: kbtu-failover на Linode."
+
+      - alert: ReplicaNotStreaming
+        expr: sis6_replica_streaming == 0 and sis6_failover_active == 0
+        for: 3m
+        labels: { severity: critical }
+        annotations:
+          summary: "Реплика PostgreSQL на Linode не получает данные"
+          description: "Репликация с Oracle остановилась больше 3 минут назад: при аварии потеряются свежие изменения."
+
+      - alert: ReplicaMetricsMissing
+        expr: absent(sis6_replica_streaming)
+        for: 10m
         labels: { severity: warning }
         annotations:
-          summary: "Запасная Vikunja на Linode не отвечает"
-          description: "{{ $labels.instance }} не отдаёт 200 больше 2 минут."
+          summary: "Нет данных о состоянии реплики"
+          description: "kbtu-replica-metrics не пишет метрики больше 10 минут."
+
+      - alert: FailoverActive
+        expr: sis6_failover_active == 1
+        labels: { severity: warning }
+        annotations:
+          summary: "Работаем на запасном сервере (Linode)"
+          description: "Failover включён: основная база сейчас в Амстердаме. Вернуть: ./final/failback.sh"
 
       - alert: CertificateExpiresSoon
         expr: (probe_ssl_earliest_cert_expiry{job="http"} - time()) / 86400 < 14
@@ -72,6 +95,6 @@ groups:
         for: 5m
         labels: { severity: warning }
         annotations:
-          summary: "Запасная копия не восстанавливалась больше 26 часов"
+          summary: "Проверка восстановления бэкапа не проходила больше 26 часов"
           description: "Последнее успешное восстановление {{ $value | humanizeDuration }} назад."
 {% endraw %}

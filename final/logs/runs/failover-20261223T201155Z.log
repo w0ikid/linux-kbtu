@@ -1,0 +1,100 @@
+20:11:56 [  0s] checking the primary https://vikunja.130.61.33.223.sslip.io/api/v1/info
+20:11:56 curl: (22) The requested URL returned error: 502
+20:11:56 [  0s] promoting the replica
+20:11:57 [  1s] database is the primary now: 2 projects, 0 tasks
+20:11:57 [  1s] starting Vikunja on the promoted database
+20:11:57 curl: (56) Recv failure: Connection reset by peer
+20:11:58 [  2s] DuckDNS: kbtu-linux.duckdns.org -> 172.235.167.83
+20:11:59 [  3s] Caddy: serving kbtu-linux.duckdns.org here
+20:11:59 [  3s] waiting for https://kbtu-linux.duckdns.org (certificate from Let's Encrypt)
+20:11:59 curl: (35) error:0A000438:SSL routines::tlsv1 alert internal error
+20:12:01 curl: (35) error:0A000438:SSL routines::tlsv1 alert internal error
+20:12:03 curl: (35) error:0A000438:SSL routines::tlsv1 alert internal error
+20:12:05 curl: (35) error:0A000438:SSL routines::tlsv1 alert internal error
+20:12:07 curl: (35) error:0A000438:SSL routines::tlsv1 alert internal error
+20:12:09 curl: (35) error:0A000438:SSL routines::tlsv1 alert internal error
+20:12:11 curl: (35) error:0A000438:SSL routines::tlsv1 alert internal error
+20:12:13 curl: (35) error:0A000438:SSL routines::tlsv1 alert internal error
+20:12:15 curl: (35) error:0A000438:SSL routines::tlsv1 alert internal error
+20:12:17 curl: (35) error:0A000438:SSL routines::tlsv1 alert internal error
+20:12:19 curl: (35) error:0A000438:SSL routines::tlsv1 alert internal error
+20:12:21 curl: (35) error:0A000438:SSL routines::tlsv1 alert internal error
+20:12:24 curl: (35) error:0A000438:SSL routines::tlsv1 alert internal error
+20:12:26 curl: (35) error:0A000438:SSL routines::tlsv1 alert internal error
+20:12:28 curl: (35) error:0A000438:SSL routines::tlsv1 alert internal error
+20:12:30 curl: (35) error:0A000438:SSL routines::tlsv1 alert internal error
+20:12:32 curl: (35) error:0A000438:SSL routines::tlsv1 alert internal error
+20:12:34 curl: (35) error:0A000438:SSL routines::tlsv1 alert internal error
+20:12:36 curl: (35) error:0A000438:SSL routines::tlsv1 alert internal error
+20:12:38 curl: (35) error:0A000438:SSL routines::tlsv1 alert internal error
+20:12:40 curl: (35) error:0A000438:SSL routines::tlsv1 alert internal error
+20:12:42 curl: (35) error:0A000438:SSL routines::tlsv1 alert internal error
+20:12:44 curl: (35) error:0A000438:SSL routines::tlsv1 alert internal error
+20:12:46 curl: (35) error:0A000438:SSL routines::tlsv1 alert internal error
+20:12:48 curl: (35) error:0A000438:SSL routines::tlsv1 alert internal error
+20:12:50 curl: (35) error:0A000438:SSL routines::tlsv1 alert internal error
+20:12:52 curl: (35) error:0A000438:SSL routines::tlsv1 alert internal error
+20:12:54 curl: (35) error:0A000438:SSL routines::tlsv1 alert internal error
+20:12:56 curl: (35) error:0A000438:SSL routines::tlsv1 alert internal error
+20:12:58 curl: (35) error:0A000438:SSL routines::tlsv1 alert internal error
+20:13:00 curl: (35) error:0A000438:SSL routines::tlsv1 alert internal error
+20:13:03 curl: (35) error:0A000438:SSL routines::tlsv1 alert internal error
+20:13:05 curl: (35) error:0A000438:SSL routines::tlsv1 alert internal error
+20:13:07 curl: (35) error:0A000438:SSL routines::tlsv1 alert internal error
+20:13:09 curl: (35) error:0A000438:SSL routines::tlsv1 alert internal error
+20:13:11 curl: (35) error:0A000438:SSL routines::tlsv1 alert internal error
+20:13:13 curl: (35) error:0A000438:SSL routines::tlsv1 alert internal error
+20:13:15 curl: (35) error:0A000438:SSL routines::tlsv1 alert internal error
+20:13:17 curl: (35) error:0A000438:SSL routines::tlsv1 alert internal error
+20:13:19 curl: (35) error:0A000438:SSL routines::tlsv1 alert internal error
+20:13:21 curl: (35) error:0A000438:SSL routines::tlsv1 alert internal error
+20:13:23 curl: (35) error:0A000438:SSL routines::tlsv1 alert internal error
+20:13:25 curl: (35) error:0A000438:SSL routines::tlsv1 alert internal error
+20:13:27 curl: (35) error:0A000438:SSL routines::tlsv1 alert internal error
+20:13:29 curl: (35) error:0A000438:SSL routines::tlsv1 alert internal error
+20:13:31 curl: (35) error:0A000438:SSL routines::tlsv1 alert internal error
+20:13:33 curl: (35) error:0A000438:SSL routines::tlsv1 alert internal error
+20:13:35 curl: (35) error:0A000438:SSL routines::tlsv1 alert internal error
+20:13:37 curl: (35) error:0A000438:SSL routines::tlsv1 alert internal error
+20:13:39 curl: (35) error:0A000438:SSL routines::tlsv1 alert internal error
+20:13:42 curl: (35) error:0A000438:SSL routines::tlsv1 alert internal error
+20:13:44 curl: (35) error:0A000438:SSL routines::tlsv1 alert internal error
+20:13:46 curl: (35) error:0A000438:SSL routines::tlsv1 alert internal error
+20:13:48 curl: (35) error:0A000438:SSL routines::tlsv1 alert internal error
+20:13:50 curl: (35) error:0A000438:SSL routines::tlsv1 alert internal error
+20:13:52 curl: (35) error:0A000438:SSL routines::tlsv1 alert internal error
+20:13:54 curl: (35) error:0A000438:SSL routines::tlsv1 alert internal error
+20:13:56 curl: (35) error:0A000438:SSL routines::tlsv1 alert internal error
+20:13:58 curl: (35) error:0A000438:SSL routines::tlsv1 alert internal error
+20:14:00 curl: (35) error:0A000438:SSL routines::tlsv1 alert internal error
+20:14:02 curl: (35) error:0A000438:SSL routines::tlsv1 alert internal error
+20:14:04 curl: (35) error:0A000438:SSL routines::tlsv1 alert internal error
+20:14:06 curl: (35) error:0A000438:SSL routines::tlsv1 alert internal error
+20:14:08 curl: (35) error:0A000438:SSL routines::tlsv1 alert internal error
+20:14:10 curl: (35) error:0A000438:SSL routines::tlsv1 alert internal error
+20:14:12 curl: (35) error:0A000438:SSL routines::tlsv1 alert internal error
+20:14:14 curl: (35) error:0A000438:SSL routines::tlsv1 alert internal error
+20:14:16 curl: (35) error:0A000438:SSL routines::tlsv1 alert internal error
+20:14:18 curl: (35) error:0A000438:SSL routines::tlsv1 alert internal error
+20:14:21 curl: (35) error:0A000438:SSL routines::tlsv1 alert internal error
+20:14:23 curl: (35) error:0A000438:SSL routines::tlsv1 alert internal error
+20:14:25 curl: (35) error:0A000438:SSL routines::tlsv1 alert internal error
+20:14:27 curl: (35) error:0A000438:SSL routines::tlsv1 alert internal error
+20:14:29 curl: (35) error:0A000438:SSL routines::tlsv1 alert internal error
+20:14:31 curl: (35) error:0A000438:SSL routines::tlsv1 alert internal error
+20:14:33 curl: (35) error:0A000438:SSL routines::tlsv1 alert internal error
+20:14:35 curl: (35) error:0A000438:SSL routines::tlsv1 alert internal error
+20:14:37 curl: (35) error:0A000438:SSL routines::tlsv1 alert internal error
+20:14:39 curl: (35) error:0A000438:SSL routines::tlsv1 alert internal error
+20:14:41 curl: (35) error:0A000438:SSL routines::tlsv1 alert internal error
+20:14:43 curl: (35) error:0A000438:SSL routines::tlsv1 alert internal error
+20:14:45 curl: (35) error:0A000438:SSL routines::tlsv1 alert internal error
+20:14:47 curl: (35) error:0A000438:SSL routines::tlsv1 alert internal error
+20:14:49 curl: (35) error:0A000438:SSL routines::tlsv1 alert internal error
+20:14:51 curl: (35) error:0A000438:SSL routines::tlsv1 alert internal error
+20:14:53 curl: (35) error:0A000438:SSL routines::tlsv1 alert internal error
+20:14:55 curl: (35) error:0A000438:SSL routines::tlsv1 alert internal error
+20:14:57 curl: (35) error:0A000438:SSL routines::tlsv1 alert internal error
+20:15:00 curl: (35) error:0A000438:SSL routines::tlsv1 alert internal error
+20:15:02 curl: (35) error:0A000438:SSL routines::tlsv1 alert internal error
+20:15:04 curl: (35) error:0A000438:SSL routines::tlsv1 alert internal error

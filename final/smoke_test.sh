@@ -3,5 +3,5 @@
 set -euo pipefail
 cd "$(dirname "$(readlink -f "$0")")/ansible"
 export PATH="$HOME/.venvs/ansible/bin:$PATH"
-set -a; . "$HOME/.config/linux-kbtu/telegram.env"; set +a
+set -a; . "$HOME/.config/linux-kbtu/telegram.env"; . "$HOME/.config/linux-kbtu/duckdns.env"; set +a
 ansible-playbook site.yml --tags test "$@"

@@ -1,0 +1,41 @@
+# Primary side of the streaming replication, part 1 (before the Vikunja stack):
+# Docker-published ports skip ufw, so the published PostgreSQL port is guarded
+# in DOCKER-USER: only the Linode, through the tunnel, may connect.
+- name: Guard script for the published PostgreSQL port
+  ansible.builtin.copy:
+    dest: /usr/local/sbin/kbtu-pg-guard
+    mode: "0755"
+    content: |
+      #!/bin/sh
+      # Only {{ wg_ips['linode-ams'] }} (the Linode through WireGuard) may reach PostgreSQL.
+      set -e
+      RULE="-i {{ ansible_default_ipv4.interface | default('eth0') }} -p tcp --dport 5432 ! -s {{ wg_ips['linode-ams'] }} -j DROP"
+      iptables -N DOCKER-USER 2>/dev/null || true
+      iptables -C DOCKER-USER $RULE 2>/dev/null || iptables -I DOCKER-USER $RULE
+  register: guard_script
+
+- name: Guard unit, started together with Docker
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/kbtu-pg-guard.service
+    mode: "0644"
+    content: |
+      [Unit]
+      Description=Allow PostgreSQL only from the Linode replica
+      After=docker.service
+      PartOf=docker.service
+
+      [Service]
+      Type=oneshot
+      RemainAfterExit=yes
+      ExecStart=/usr/local/sbin/kbtu-pg-guard
+
+      [Install]
+      WantedBy=docker.service
+  register: guard_unit
+
+- name: Guard enabled and applied
+  ansible.builtin.systemd:
+    name: kbtu-pg-guard
+    enabled: true
+    state: "{{ 'restarted' if guard_script.changed or guard_unit.changed else 'started' }}"
+    daemon_reload: "{{ guard_unit.changed }}"

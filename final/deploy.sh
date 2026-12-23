@@ -9,6 +9,7 @@
 # (../infra/linode). Tokens come from ~/.config/linux-kbtu/*.env, never from git:
 #   linode.env    LINODE_TOKEN=...
 #   telegram.env  TELEGRAM_BOT_TOKEN=... TELEGRAM_CHAT_ID=...
+#   duckdns.env   DUCKDNS_TOKEN=...   (public domain kbtu-linux.duckdns.org)
 # Run on the Oracle host from the repository: ./final/deploy.sh
 set -euo pipefail
 cd "$(dirname "$(readlink -f "$0")")"
@@ -17,12 +18,12 @@ export PATH="$HOME/.venvs/ansible/bin:$PATH"
 export ANSIBLE_CALLBACKS_ENABLED=ansible.posix.profile_tasks,ansible.posix.timer
 export PROFILE_TASKS_TASK_OUTPUT_LIMIT=15
 ANSIBLE_ARGS=("$@")
-for f in "$HOME"/.config/linux-kbtu/{linode,telegram}.env; do
+for f in "$HOME"/.config/linux-kbtu/{linode,telegram,duckdns}.env; do
   [[ -r $f ]] || { echo "missing $f" >&2; exit 1; }
   # shellcheck source=/dev/null
   . "$f"
 done
-export LINODE_TOKEN TELEGRAM_BOT_TOKEN TELEGRAM_CHAT_ID
+export LINODE_TOKEN TELEGRAM_BOT_TOKEN TELEGRAM_CHAT_ID DUCKDNS_TOKEN
 LINODE=../infra/linode
 
 mkdir -p logs/runs

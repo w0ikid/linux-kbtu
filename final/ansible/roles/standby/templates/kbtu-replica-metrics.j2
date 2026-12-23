@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Managed by Ansible (final/ansible/roles/standby).
+# Replica state for Prometheus: streaming or not, how far replay is behind,
+# whether a failover is active.
+set -uo pipefail
+OUT=/var/lib/node_exporter/textfile/replica.prom
+q() { docker exec standby-db psql -tA -U vikunja -d postgres -c "$1" 2>/dev/null; }
+streaming=0; lag=0; failover=0
+[[ -e {{ failover_flag }} ]] && failover=1
+[[ $(q "select status from pg_stat_wal_receiver") == streaming ]] && streaming=1
+lag=$(q "select coalesce(pg_wal_lsn_diff(pg_last_wal_receive_lsn(), pg_last_wal_replay_lsn()), 0)") || lag=0
+cat > "$OUT.tmp" <<METRICS
+sis6_replica_streaming $streaming
+sis6_replica_replay_lag_bytes ${lag:-0}
+sis6_failover_active $failover
+METRICS
+mv "$OUT.tmp" "$OUT"

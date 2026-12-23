@@ -1,4 +1,80 @@
-# Fresh backup right before the restore, so both sides hold the same rows.
+# ------------------------------------------------------------- replica
+- name: "[standby] the database is a hot standby that streams from the primary"
+  ansible.builtin.command: >
+    docker exec standby-db psql -tA -U vikunja -d postgres -c
+    "select pg_is_in_recovery() || ' ' || (select status from pg_stat_wal_receiver)"
+  register: replica
+  changed_when: false
+  failed_when: replica.stdout != 'true streaming'
+
+- name: "[standby] login on the primary through the public URL"
+  ansible.builtin.uri:
+    url: "https://{{ public_host }}/api/v1/login"
+    method: POST
+    body_format: json
+    body: { username: "{{ demo_user }}", password: "{{ demo_password }}" }
+  register: login
+  delegate_to: localhost
+  become: false
+  no_log: true
+
+- name: "[standby] write a project on the primary"
+  ansible.builtin.uri:
+    url: "https://{{ public_host }}/api/v1/projects"
+    method: PUT
+    headers: { Authorization: "Bearer {{ login.json.token }}" }
+    body_format: json
+    body: { title: "replication-check {{ now(utc=true, fmt='%H%M%S%f') }}" }
+    status_code: [200, 201]
+  register: written
+  delegate_to: localhost
+  become: false
+
+- name: "[standby] the same project appears in the replica on the Linode"
+  ansible.builtin.shell: |
+    start=$(date +%s.%N)
+    for _ in $(seq 100); do
+      n=$(docker exec standby-db psql -tA -U vikunja -d vikunja -c "select count(*) from projects where id = {{ written.json.id }}")
+      [ "$n" = 1 ] && { echo "$start $(date +%s.%N)" | awk '{printf "%.1f", $2 - $1}'; exit 0; }
+      sleep 0.1
+    done
+    exit 1
+  register: lag
+  changed_when: false
+
+- name: "[standby] delete the test project on the primary"
+  ansible.builtin.uri:
+    url: "https://{{ public_host }}/api/v1/projects/{{ written.json.id }}"
+    method: DELETE
+    headers: { Authorization: "Bearer {{ login.json.token }}" }
+  delegate_to: localhost
+  become: false
+
+- name: "[standby] standby site has a valid certificate and says it is a hot standby"
+  ansible.builtin.uri:
+    url: "https://{{ standby_host }}/"
+    status_code: 503
+    return_content: true
+  register: info
+  retries: 12
+  delay: 5
+  until: info.status == 503 and 'Hot standby' in info.content
+  delegate_to: localhost
+  become: false
+
+- name: "[standby] Vikunja is not running on the read-only replica"
+  ansible.builtin.command: docker ps -q -f name=standby-vikunja
+  register: standby_app
+  changed_when: false
+  failed_when: standby_app.stdout != ""
+
+- name: "[standby] failover is ready (replica, token, domain)"
+  ansible.builtin.command: /usr/local/sbin/kbtu-failover --check
+  register: ready
+  changed_when: false
+
+# ------------------------------------------------------- restore check
+# Fresh backup right before the check, so both sides hold the same rows.
 - name: "[standby] take a fresh backup on the primary (also sent offsite)"
   ansible.builtin.systemd:
     name: vikunja-backup.service
@@ -7,7 +83,7 @@
   become: true
   changed_when: false
 
-- name: "[standby] rebuild the standby from the newest offsite backup"
+- name: "[standby] restore the newest offsite backup into a throwaway database"
   ansible.builtin.command: /usr/local/bin/sis6-standby-restore
   register: restore
   changed_when: false
@@ -21,39 +97,15 @@
   register: primary_rows
   changed_when: false
 
-- name: "[standby] rows in the restored standby database"
-  ansible.builtin.command: >
-    docker exec standby-db psql -tA -U vikunja vikunja
-    -c "select (select count(*) from users) || ' ' || (select count(*) from projects) || ' ' || (select count(*) from tasks)"
-  register: standby_rows
-  changed_when: false
-
-- name: "[standby] standby holds the same users, projects and tasks as the primary"
+- name: "[standby] the restored backup holds the same users, projects and tasks"
   ansible.builtin.assert:
-    that: primary_rows.stdout == standby_rows.stdout
-    fail_msg: "primary {{ primary_rows.stdout }} != standby {{ standby_rows.stdout }}"
+    that: restore.stdout_lines[-1] is search(primary_rows.stdout.split() | zip(['users', 'projects', 'tasks']) | map('join', ' ') | join(', '))
+    fail_msg: "primary {{ primary_rows.stdout }} (users projects tasks), restore: {{ restore.stdout_lines[-1] }}"
     quiet: true
-
-- name: "[standby] public standby URL with a valid certificate"
-  ansible.builtin.uri:
-    url: "https://{{ standby_host }}/api/v1/info"
-  register: info
-  retries: 12
-  delay: 5
-  until: info.status == 200
-  delegate_to: localhost
-  become: false
-
-- name: "[standby] demo user logs in on the standby (data came from the backup)"
-  ansible.builtin.uri:
-    url: "https://{{ standby_host }}/api/v1/login"
-    method: POST
-    body_format: json
-    body: { username: "{{ demo_user }}", password: "{{ demo_password }}" }
-  delegate_to: localhost
-  become: false
-  no_log: true
 
 - name: "[standby] result"
   ansible.builtin.debug:
-    msg: "{{ restore.stdout_lines[-1] }}; primary = standby = {{ standby_rows.stdout }} (users projects tasks); https://{{ standby_host }}/"
+    msg:
+      - "replica: a project written on the primary reached Amsterdam in {{ lag.stdout }} s"
+      - "{{ ready.stdout }}"
+      - "backup: {{ restore.stdout_lines[-1] }} = primary"

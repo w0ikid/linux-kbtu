@@ -1,0 +1,15 @@
+- name: "[replication] PostgreSQL port is guarded (DOCKER-USER drops everyone but the Linode)"
+  ansible.builtin.shell: iptables -S DOCKER-USER | grep -- '--dport 5432' | grep -- '! -s {{ wg_ips['linode-ams'] }}/32' | grep -q DROP
+  changed_when: false
+
+- name: "[replication] the Linode streams from this primary through its slot"
+  ansible.builtin.command: >
+    docker exec vikunja-db psql -tA -U vikunja -d postgres -c
+    "select s.active || ' ' || coalesce(r.state, '-') || ' ' || coalesce(host(r.client_addr), '-')
+     from pg_replication_slots s left join pg_stat_replication r on r.pid = s.active_pid
+     where s.slot_name = '{{ replication_slot }}'"
+  register: slot
+  changed_when: false
+  retries: 12
+  delay: 5
+  until: slot.stdout == 'true streaming ' ~ wg_ips['linode-ams']

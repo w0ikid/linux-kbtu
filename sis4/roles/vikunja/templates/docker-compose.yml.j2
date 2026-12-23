@@ -20,6 +20,11 @@ services:
       POSTGRES_USER: vikunja
       POSTGRES_PASSWORD: "{{ vikunja_db_password }}"
       POSTGRES_DB: vikunja
+{% if vikunja_db_publish is defined %}
+    # Final project: the Linode replica connects through the tunnel (guarded by DOCKER-USER).
+    ports:
+      - "{{ vikunja_db_publish }}:5432"
+{% endif %}
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:

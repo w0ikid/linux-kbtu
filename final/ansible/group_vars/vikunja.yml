@@ -10,12 +10,17 @@ postgres_image: postgres:17-alpine
 # Caddy inside the container serves "localhost" with its own internal CA.
 # The edge Caddy on the Oracle host trusts that CA and is the only public entry.
 caddy_site: localhost
-vikunja_public_url: "https://{{ public_host }}/"
+vikunja_public_url: "https://{{ public_domain }}/"
 
 # Secrets are generated on the control node on the first run, kept out of git.
 vikunja_db_password: "{{ lookup('password', playbook_dir ~ '/credentials/' ~ inventory_hostname ~ '_db chars=ascii_letters,digits length=32') }}"
 vikunja_jwt_secret: "{{ lookup('password', playbook_dir ~ '/credentials/' ~ inventory_hostname ~ '_jwt chars=hexdigits length=64') }}"
 
 firewall_ports: [22, 80, 443]
+
+# PostgreSQL is published on the container address only for the streaming
+# replica on the Linode; every other source is dropped (role replication).
+vikunja_db_publish: "{{ app_ip }}:5432"
+
 
 backup_keep: 7
