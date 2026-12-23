@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SIS6: removes everything the project created (edge block, VM, network,
+# SIS6: removes everything the project created (edge block, container, network,
 # profile, volume, image, firewall rules, generated keys and secrets).
 #   ./sis6/destroy.sh          remove the project
 #   ./sis6/destroy.sh --purge  also remove downloaded OpenTofu providers and

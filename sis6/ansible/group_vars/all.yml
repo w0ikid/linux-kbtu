@@ -3,7 +3,7 @@ demo_user: demo
 demo_email: demo@sis6.lan
 demo_password: "{{ lookup('password', playbook_dir ~ '/credentials/demo_password chars=ascii_letters,digits length=20') }}"
 
-# Caddy internal root CA of the app VM, trusted by the edge proxy.
+# Caddy internal root CA of the app container, trusted by the edge proxy.
 edge_ca_path: /etc/caddy/sis6-vikunja-ca.crt
 edge_state: present
 
@@ -24,7 +24,7 @@ ssh_allow_groups: [ubuntu, sysadmin, deploy, audit, automation, backup]
 linode_ip: "{{ hostvars[groups['standby'][0]]['ansible_host'] }}"
 oracle_public_ip: 130.61.33.223
 
-# WireGuard tunnel Oracle host <-> Linode. Linode also reaches the app VM
+# WireGuard tunnel Oracle host <-> Linode. Linode also reaches the app container
 # network (10.66.6.0/24) through the tunnel; the Oracle host routes it.
 wg_ips:
   oracle-host: 10.77.0.1

@@ -1,13 +1,13 @@
 # SIS6 final project: full configuration of the Vikunja platform on two servers.
-# Run by ../deploy.sh after OpenTofu has created the app VM (Oracle, LXD) and
+# Run by ../deploy.sh after OpenTofu has created the app container (Oracle, LXD) and
 # the Linode (Amsterdam).
 #
 #   Oracle host  (Frankfurt) : edge Caddy, WireGuard client, node_exporter, watchdog
-#     └ sis6-app (LXD VM)    : Vikunja + PostgreSQL, nightly dump + offsite copy
+#     └ sis6-app (LXD container)    : Vikunja + PostgreSQL, nightly dump + offsite copy
 #   Linode       (Amsterdam) : WireGuard server, offsite backups (restic, append-only),
 #                              warm standby Vikunja, Prometheus + Alertmanager -> Telegram
 
-- name: Linode base (same users, sudo, SSH and firewall rules as the app VM)
+- name: Linode base (same users, sudo, SSH and firewall rules as the app container)
   hosts: standby
   become: true
   roles:
@@ -28,7 +28,7 @@
   roles:
     - offsite
 
-- name: Vikunja host (app VM)
+- name: Vikunja host (app container)
   hosts: vikunja
   become: true
   roles:
@@ -39,7 +39,7 @@
     - permissions   # SIS2: ACLs and sudoers
     - ssh           # SIS2: automation key, sshd hardening
     - vikunja       # SIS2: Vikunja + PostgreSQL compose stack under systemd
-    - caddy         # SIS3: reverse proxy with TLS inside the VM
+    - caddy         # SIS3: reverse proxy with TLS inside the container
     - firewall      # SIS3: ufw, deny incoming except 22/80/443
     - network       # SIS3: network map
     - backup        # SIS6: nightly pg_dump to a separate LXD volume
@@ -83,7 +83,7 @@
   roles:
     - watchdog      # node_exporter for the Linode + check that the Linode monitoring is alive
 
-- name: Smoke tests on the app VM
+- name: Smoke tests on the app container
   hosts: vikunja
   become: true
   gather_facts: false

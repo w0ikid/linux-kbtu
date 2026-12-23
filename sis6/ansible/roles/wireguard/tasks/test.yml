@@ -28,7 +28,7 @@
     ping -c 2 -W 2 {{ wg_ips[groups['standby'][0] if inventory_hostname in groups['edge'] else groups['edge'][0]] }}
   changed_when: false
 
-- name: "[wireguard] Linode reaches the app VM (10.66.6.10:443) through the tunnel"
+- name: "[wireguard] Linode reaches the app container (10.66.6.10:443) through the tunnel"
   ansible.builtin.wait_for:
     host: "{{ hostvars[groups['vikunja'][0]]['ansible_host'] }}"
     port: 443

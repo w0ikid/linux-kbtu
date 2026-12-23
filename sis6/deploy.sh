@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # SIS6: one command that builds the whole project from scratch.
-#   1. OpenTofu: network, profile, backup volume, app VM (LXD)
-#   2. Ansible:  everything inside the VM + edge proxy on the host
+#   1. OpenTofu: network, profile, backup volume, app container (LXD)
+#   2. Ansible:  everything inside the container + edge proxy on the host
 #   3. Smoke tests (the playbook plays tagged "test")
 # Every line is written with a timestamp to logs/runs/deploy-<time>.log,
 # and every stage reports how long it took.
@@ -67,9 +67,9 @@ T0=$(date +%s)
 stage "Preflight"                          preflight
 stage "OpenTofu init (providers)"          tofu_init
 stage "OpenTofu apply: Linode (Amsterdam)" linode_apply
-stage "OpenTofu apply: Oracle (LXD VM)"    tofu_apply
+stage "OpenTofu apply: Oracle (LXD container)"    tofu_apply
 stage "Ansible collections"                collections
-stage "Ansible configuration (2 servers)"  configure
+stage "Ansible configuration (3 machines)"  configure
 stage "Smoke tests"                        smoke
 TOTAL=$(( $(date +%s) - T0 ))
 

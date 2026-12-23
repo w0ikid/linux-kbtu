@@ -17,7 +17,7 @@ variable "type" {
 }
 
 variable "image" {
-  description = "OS image, the same release as the Oracle host and the app VM."
+  description = "OS image, the same release as the Oracle host and the app container."
   type        = string
   default     = "linode/ubuntu22.04"
 }

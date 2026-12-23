@@ -7,7 +7,7 @@ yq_version: v4.44.3
 vikunja_image: vikunja/vikunja:2.6.0
 postgres_image: postgres:17-alpine
 
-# Caddy inside the VM serves "localhost" with its own internal CA.
+# Caddy inside the container serves "localhost" with its own internal CA.
 # The edge Caddy on the Oracle host trusts that CA and is the only public entry.
 caddy_site: localhost
 vikunja_public_url: "https://{{ public_host }}/"

@@ -1,13 +1,13 @@
 # Edge proxy on the Oracle host: the only public entry to the project.
 # The host Caddyfile is shared with other sites, so only a marked block is managed.
-- name: Read internal root CA of the app VM Caddy
+- name: Read internal root CA of the app container Caddy
   ansible.builtin.slurp:
     src: /var/lib/caddy/.local/share/caddy/pki/authorities/local/root.crt
   delegate_to: "{{ groups['vikunja'][0] }}"
   register: vm_ca
   when: edge_state == 'present'
 
-- name: Trust the app VM CA on the edge
+- name: Trust the app container CA on the edge
   ansible.builtin.copy:
     content: "{{ vm_ca.content | b64decode }}"
     dest: "{{ edge_ca_path }}"

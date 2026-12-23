@@ -1,6 +1,6 @@
 # Removes what the project put on the shared Oracle host: edge site block and
 # CA, WireGuard tunnel, node_exporter settings, watchdog.
-# The VM, network and volume are removed afterwards by "tofu destroy".
+# The container, network and volume are removed afterwards by "tofu destroy".
 # The Linode keeps running (offsite backups, monitoring) unless --all is used;
 # its monitoring will report the primary as down, which is the truth.
 - name: Remove edge proxy configuration

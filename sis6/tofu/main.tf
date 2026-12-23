@@ -1,6 +1,6 @@
 # SIS6 final project: infrastructure layer.
-# Creates the private network, the VM profile and the application VM.
-# Everything inside the VM is configured by Ansible (../ansible).
+# Creates the private network, the container profile and the application container.
+# Everything inside the container is configured by Ansible (../ansible).
 
 locals {
   gateway   = cidrhost(var.network_cidr, 1)
@@ -30,7 +30,7 @@ resource "lxd_image" "ubuntu" {
 }
 
 # ------------------------------------------------------------------- Network
-# Private NAT bridge. The VM is not reachable from the Internet directly:
+# Private NAT bridge. The container is not reachable from the Internet directly:
 # only the edge proxy on the Oracle host talks to it.
 resource "lxd_network" "bridge" {
   name        = "${var.prefix}br0"
@@ -106,7 +106,7 @@ resource "lxd_profile" "base" {
 }
 
 # ------------------------------------------------------------- Backup volume
-# Custom volume for database dumps, separate from the VM root disk.
+# Custom volume for database dumps, separate from the container root disk.
 resource "lxd_storage_volume" "backups" {
   name         = "${var.prefix}-backups"
   pool         = var.storage_pool
@@ -116,7 +116,7 @@ resource "lxd_storage_volume" "backups" {
   }
 }
 
-# -------------------------------------------------------------------- App VM
+# -------------------------------------------------------------------- App container
 resource "lxd_instance" "app" {
   name        = local.app_name
   description = "SIS6 Vikunja host (configured by Ansible)"

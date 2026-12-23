@@ -48,7 +48,7 @@ groups:
         for: 1m
         labels: { severity: critical }
         annotations:
-          summary: "App VM (LXD) недоступна через туннель"
+          summary: "LXD-контейнер sis6-app недоступен через туннель"
           description: "{{ $labels.instance }} не принимает соединения больше минуты."
 
       - alert: DiskAlmostFull
