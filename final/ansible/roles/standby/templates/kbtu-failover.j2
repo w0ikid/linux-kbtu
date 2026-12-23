@@ -32,7 +32,7 @@ if [[ -e $FLAG ]]; then
 fi
 
 say "checking the primary $PRIMARY_URL"
-if curl -fsS -m 10 -o /dev/null "$PRIMARY_URL"; then
+if curl -fs -m 10 -o /dev/null "$PRIMARY_URL"; then
   if [[ ${1:-} != --force ]]; then
     say "the primary still answers: refusing, two primaries would split the data (use --force)"
     exit 1
@@ -48,7 +48,7 @@ say "database is the primary now: $(docker exec standby-db psql -tA -U vikunja -
 
 say "starting Vikunja on the promoted database"
 docker compose -f /opt/standby/docker-compose.yml --profile failover up -d vikunja 2>/dev/null
-for _ in $(seq 60); do curl -fsS -o /dev/null http://127.0.0.1:3456/api/v1/info && break; sleep 1; done
+for _ in $(seq 60); do curl -fs -o /dev/null http://127.0.0.1:3456/api/v1/info && break; sleep 1; done
 
 say "DuckDNS: $PUBLIC_DOMAIN -> $LINODE_IP"
 curl -fsS -m 15 "https://www.duckdns.org/update?domains=$DUCKDNS_NAME&token=$DUCKDNS_TOKEN&ip=$LINODE_IP" | grep -qx OK
@@ -60,7 +60,7 @@ systemctl reload caddy
 
 say "waiting for https://$PUBLIC_DOMAIN (certificate from Let's Encrypt)"
 for _ in $(seq 90); do
-  curl -fsS -m 5 -o /dev/null --resolve "$PUBLIC_DOMAIN:443:127.0.0.1" "https://$PUBLIC_DOMAIN/api/v1/info" && break
+  curl -fs -m 5 -o /dev/null --resolve "$PUBLIC_DOMAIN:443:127.0.0.1" "https://$PUBLIC_DOMAIN/api/v1/info" && break
   sleep 2
 done
 curl -fsS -m 5 -o /dev/null --resolve "$PUBLIC_DOMAIN:443:127.0.0.1" "https://$PUBLIC_DOMAIN/api/v1/info"

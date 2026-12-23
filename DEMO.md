@@ -4,9 +4,10 @@
 
 | Что | Адрес |
 |---|---|
-| Основной сайт (Oracle, Франкфурт) | https://vikunja.130.61.33.223.sslip.io |
-| Запасной сайт (Linode, Амстердам) | https://vikunja-standby.172.235.167.83.sslip.io |
-| Мониторинг (Prometheus) | https://monitor.172.235.167.83.sslip.io |
+| **Сайт для пользователей** | **https://kbtu-linux.duckdns.org** |
+| Тот же сайт по IP Oracle | https://vikunja.130.61.33.223.sslip.io |
+| Запасной сервер (Linode): до failover там страница «Hot standby» | https://vikunja-standby.172.239.233.6.sslip.io |
+| Мониторинг (Prometheus) | https://monitor.172.239.233.6.sslip.io |
 | Консоль Oracle Cloud | https://cloud.oracle.com/compute/instances |
 | Консоль Linode | https://cloud.linode.com/linodes |
 
@@ -26,7 +27,7 @@ Host oracle
 
 # Cloud Firewall Linode пускает SSH только с IP Oracle, поэтому заходим через Oracle
 Host akamai
-    HostName 172.235.167.83
+    HostName 172.239.233.6
     User ubuntu
     ProxyJump oracle
     IdentityFile ~/.ssh/id_ed25519
@@ -64,7 +65,7 @@ cat ~/linux-kbtu/final/ansible/credentials/demo_password; echo
 cat ~/linux-kbtu/infra/linode/credentials/monitor_password; echo
 ```
 
-Открыть основной сайт, войти как `demo`. Потом открыть запасной: там те же данные, потому что он восстановлен из бэкапа.
+Открыть https://kbtu-linux.duckdns.org и войти как `demo`. Запасной адрес показывает «Hot standby»: Vikunja там запускается только при failover, а база всё время получает данные с Oracle.
 
 Что крутится внутри контейнера:
 
@@ -92,11 +93,11 @@ cd ~/linux-kbtu
 
 ```bash
 cd ~/linux-kbtu/final/logs/runs
-head -40 deploy-20261223T161422Z.log     # начало: "до запуска" всё по нулям
-tail -45 deploy-20261223T161422Z.log     # конец: таблица этапов, 662 s (11 min 02 s)
+head -40 deploy-20261223T202213Z.log     # начало: "до запуска" всё по нулям
+tail -45 deploy-20261223T202213Z.log     # конец: таблица этапов, 702 s (11 min 42 s)
 ```
 
-Тот же лог на GitHub: [final/logs/runs/deploy-20261223T161422Z.log](final/logs/runs/deploy-20261223T161422Z.log).
+Тот же лог на GitHub: [final/logs/runs/deploy-20261223T202213Z.log](final/logs/runs/deploy-20261223T202213Z.log).
 
 Запустить вживую (на уже поднятом проекте около 3 минут, ничего не меняется, `changed=0`):
 
@@ -139,7 +140,52 @@ ssh akamai 'curl -s localhost:9093/api/v2/alerts'
 
 ---
 
-## 6. Туннель и бэкапы
+## 6. Репликация и failover (главный вау)
+
+Создай проект на сайте (например «Защита») и сразу посмотри на реплику в Амстердаме, он уже там:
+
+```bash
+ssh akamai 'sudo docker exec standby-db psql -U vikunja -d vikunja -c "select id, title from projects"'
+ssh akamai 'sudo docker exec standby-db psql -U vikunja -d postgres -c "select pg_is_in_recovery(), status, sender_host from pg_stat_wal_receiver"'
+```
+
+`t | streaming | 10.66.6.10`: это реплика, и она получает данные с Oracle.
+
+Учебная авария. Останавливаем контейнер приложения целиком:
+
+```bash
+ssh oracle
+lxc stop sis6-app
+```
+
+Сайт отдаёт 502, в Telegram приходит 🔴. Переключаемся на Амстердам:
+
+```bash
+cd ~/linux-kbtu
+./final/failover.sh
+```
+
+Примерно через 15–30 секунд https://kbtu-linux.duckdns.org снова открывается, уже с Linode, и там есть проект «Защита». В Telegram приходит 🟠 «Failover». Проверить, куда смотрит домен:
+
+```bash
+getent hosts kbtu-linux.duckdns.org     # 172.239.233.6, то есть Linode
+```
+
+Возврат на Oracle (данные, записанные на Linode, переносятся обратно, около 4 минут):
+
+```bash
+./final/failback.sh
+```
+
+Только проверить, что failover сработает, ничего не меняя:
+
+```bash
+./final/failover.sh --check
+```
+
+---
+
+## 7. Туннель и бэкапы
 
 WireGuard между серверами (свежий `latest handshake`):
 
@@ -161,7 +207,7 @@ lxc exec sis6-app -- journalctl -u vikunja-backup -n 5 --no-pager
 ssh akamai 'sudo restic -r /srv/restic/sis6 -p /etc/restic-sis6.pass snapshots'
 ```
 
-Расписание: бэкап в 03:00, восстановление запасного сайта в 04:00, проверка мониторинга каждые 2 минуты:
+Расписание: бэкап в 03:00, в 04:00 проверка восстановления (бэкап разворачивается во временную базу и сверяется), проверка мониторинга каждые 2 минуты:
 
 ```bash
 lxc exec sis6-app -- systemctl list-timers --no-pager | grep vikunja
@@ -171,7 +217,7 @@ systemctl list-timers --no-pager | grep sis6
 
 ---
 
-## 7. Безопасность
+## 8. Безопасность
 
 Файрвол Linode: наружу открыты только 22/80/443 и WireGuard, порт бэкапов доступен только из туннеля:
 
@@ -182,10 +228,16 @@ ssh akamai 'sudo ufw status'
 Внутренние порты снаружи закрыты (проверка с Oracle):
 
 ```bash
-for p in 22 443 8000 9090 9093 5432; do timeout 2 bash -c "</dev/tcp/172.235.167.83/$p" 2>/dev/null && echo "$p open" || echo "$p closed"; done
+for p in 22 443 8000 9090 9093 5432; do timeout 2 bash -c "</dev/tcp/172.239.233.6/$p" 2>/dev/null && echo "$p open" || echo "$p closed"; done
 ```
 
 Ожидаемо: 22 и 443 open, остальные closed.
+
+PostgreSQL открыт только для реплики, остальным DROP:
+
+```bash
+lxc exec sis6-app -- iptables -S DOCKER-USER
+```
 
 SSH без root и без паролей, пользователи и sudo:
 
